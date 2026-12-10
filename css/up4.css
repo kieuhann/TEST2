@@ -1,0 +1,98 @@
+/* Bản cập nhật 4: chữ to, ít chữ, nhiều hình động */
+body { font-size: 21px; }
+.g-q, .qtext { font-size: clamp(30px, 5vw, 42px); }
+.tile span, .binbox span, .pot-btn span { font-size: 20px; }
+.bubble p { font-size: 22px; line-height: 1.3; }
+.qopt { font-size: 27px; } .stepcard { font-size: 1.25rem; padding: 14px 18px; } .slots li { font-size: 21px; min-height: 52px; }
+.know { align-items: center; } .know p { font-size: 24px; line-height: 1.3; font-weight: 700; } .know b { font-size: 20px; }
+.know .anim { width: 150px; flex: none; border: 3px solid var(--ink); border-radius: 16px; }
+.gameband-desc, .star-rule { display: none !important; }
+.lp-text p { font-size: 30px; line-height: 1.35; font-weight: 800; text-align: center; }
+.story-panels p { font-size: 24px; }
+.small { font-size: 17px; }
+@media (max-width: 600px) { body { font-size: 20px; } .know { flex-wrap: wrap; justify-content: center; text-align: center; } .know .anim { width: 200px; } .qopt { font-size: 25px; } }
+body[data-page=choi] .ppfab { display: none !important; }
+
+/* hoạt cảnh */
+.anim { width: 100%; height: auto; display: block; overflow: hidden; }
+.anim g { transform-box: fill-box; transform-origin: center; }
+.anim-pic { display: block; width: 100%; } .anim-pic .anim { border-radius: 14px; border: 3px solid var(--ink); }
+.a-flow { animation: aflow 1.8s linear infinite; } @keyframes aflow { from { transform: translateX(-16px); opacity: 0; } 30% { opacity: 1; } to { transform: translateX(70px); opacity: 0; } }
+.a-float { animation: afloat 2.2s ease-in-out infinite; } @keyframes afloat { 50% { transform: translate(8px, 5px) rotate(8deg); } }
+.a-swim { animation: aswim 3s ease-in-out infinite alternate; } @keyframes aswim { to { transform: translateX(60px); } }
+.a-droop { animation: adroop 2.6s ease-in-out infinite; transform-origin: 50% 100% !important; } @keyframes adroop { 50% { transform: rotate(-9deg) scaleY(.9); } }
+.a-sway { animation: asway 1.6s ease-in-out infinite alternate; transform-origin: 50% 100% !important; } @keyframes asway { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
+.a-hop { animation: ahop 2s ease-in-out infinite; } @keyframes ahop { 0% { transform: none; } 25% { transform: translate(30px, -26px); } 50% { transform: translate(60px, 0); } 75% { transform: translate(100px, -22px); } 100% { transform: translate(150px, 0); opacity: 0; } }
+.a-fall { animation: afall 2s ease-in infinite; } @keyframes afall { to { transform: translateY(40px) rotate(90deg); opacity: 0; } }
+.a-puff { animation: apuff 2.1s ease-out infinite; } @keyframes apuff { from { transform: scale(.4); opacity: .9; } to { transform: translateX(60px) scale(1.8); opacity: 0; } }
+.a-tired { animation: atired 3s ease-in-out infinite; } @keyframes atired { 40% { transform: translate(22px, 18px) rotate(12deg); } 70% { transform: translate(8px, 4px) rotate(-8deg); } }
+.a-wing { animation: awing .18s linear infinite alternate; transform-origin: 50% 100% !important; } @keyframes awing { to { transform: scaleY(.45); } }
+.a-pulse { animation: apulse 1.6s ease-in-out infinite; } @keyframes apulse { 50% { transform: scale(1.18); } }
+.a-drip { animation: adrip 1.5s ease-in infinite; } @keyframes adrip { from { transform: translateY(-6px); opacity: 0; } 25% { opacity: 1; } to { transform: translateY(46px); opacity: .2; } }
+.a-spin { animation: aspin 7s linear infinite; } @keyframes aspin { to { transform: rotate(360deg); } }
+.a-left { animation: aleft 2.4s ease-in infinite; } @keyframes aleft { 60%, 100% { transform: translate(28px, 40px); opacity: 0; } }
+.a-right { animation: aright 2.4s ease-in infinite; } @keyframes aright { 60%, 100% { transform: translate(-28px, 40px); opacity: 0; } }
+.a-pop { animation: apop 2.4s ease-out infinite; } @keyframes apop { 0%, 35% { transform: scale(0); } 65%, 100% { transform: scale(1); } }
+.a-grow { animation: agrow 3s ease-out infinite; transform-origin: 50% 100% !important; } @keyframes agrow { from { transform: scale(.2); } 60%, 100% { transform: scale(1); } }
+.a-rise { animation: arise 2.6s ease-out infinite; } @keyframes arise { 0%, 30% { transform: translateY(70px); } 70%, 100% { transform: none; } }
+.a-blink { animation: ablink 2s steps(1) infinite; } @keyframes ablink { 50% { opacity: 0; } }
+.a-fade { animation: afade 3s ease-in infinite; } @keyframes afade { 70%, 100% { opacity: .12; } }
+.a-twinkle { animation: apulse 1.4s ease-in-out infinite; }
+
+/* hình trong ô chọn khẽ nhún */
+.tile > svg, .tile > img, .tile > .pic, .lvis-row span, .gc-art > * { animation: bob 2.4s ease-in-out infinite; }
+.tile:nth-child(2n) > *:first-child, .lvis-row span:nth-child(2n) { animation-delay: -1.2s; }
+@keyframes bob { 50% { transform: translateY(-6px) rotate(-2deg); } }
+.talk .bubble { animation: apulse .5s 1; } [data-char] { cursor: pointer; }
+.hint { animation: hintw .8s ease-in-out infinite !important; box-shadow: 0 0 0 6px #FFC928 !important; position: relative; }
+.hint::after { content: '👈'; position: absolute; right: 4px; top: -14px; font-size: 34px; }
+@keyframes hintw { 50% { transform: scale(1.04); } }
+
+/* manh mối thám tử */
+.clues { grid-template-columns: repeat(3, 1fr) !important; }
+.clue-card .anim-pic { width: 100%; } .clue-card b { font-size: 22px; } .clue-card span.ct, .clue-card p { font-size: 21px; font-weight: 700; }
+@media (max-width: 600px) { .clues { grid-template-columns: 1fr !important; } .clue-card .anim-pic { max-width: 270px; margin-inline: auto; } }
+
+/* nhiệm vụ có hình */
+.mission { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; text-align: center; }
+.mission i { width: 74px; height: 74px; border-radius: 50% 0 50% 50%; transform: rotate(-45deg); border: 4px solid var(--ink); background: var(--hex); animation: apulse 1.4s infinite; flex: none; }
+.picopts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
+.picopts .qopt { flex-direction: column; justify-content: center; text-align: center; padding: 14px 8px; }
+.picopts .qopt .k { display: none; } .picopts .qopt svg { width: 96px; height: 96px; }
+
+/* mảnh ghép */
+.mosaic { display: flex; align-items: center; justify-content: center; gap: 18px; margin: 10px 0 16px; }
+.mosaic-grid { display: grid; grid-template-columns: 76px 76px; gap: 4px; }
+.piece { height: 76px; display: grid; place-items: center; border: 4px dashed #9B95B8; background: #E9E7F0; color: #6D6890; font-size: 34px; text-decoration: none; }
+.piece.p0 { border-radius: 76px 8px 8px 8px; } .piece.p1 { border-radius: 8px 76px 8px 8px; } .piece.p2 { border-radius: 8px 8px 8px 76px; } .piece.p3 { border-radius: 8px 8px 76px 8px; }
+.piece.got { border: 4px solid var(--ink); background: var(--pc); animation: apulse 2.4s infinite; } .piece svg { width: 38px; height: 38px; }
+.mosaic p { margin: 0; font-weight: 800; } .mosaic p b { display: block; font-size: 40px; }
+.mosaic.full .mosaic-grid { animation: aspin 9s linear infinite; }
+
+/* chọn vùng đất */
+.pickland { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pickland a { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; text-decoration: none; border: 4px solid var(--ink); border-radius: 24px; padding: 14px 8px; background: var(--pc); color: #fff; font: 800 22px/1.15 var(--font-display); box-shadow: 0 6px 0 rgba(43,35,82,.3); }
+.pickland a svg { width: 110px; height: 110px; background: #fff; border-radius: 50%; padding: 6px; animation: bob 2.4s ease-in-out infinite; }
+@media (min-width: 800px) { .pickland { grid-template-columns: repeat(4, 1fr); } }
+
+/* triển lãm */
+.frames { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; }
+.frame { margin: 0; background: #fff; border: 10px solid #C58A3C; outline: 3px solid var(--ink); border-radius: 8px; padding: 8px; text-align: center; box-shadow: 0 10px 20px rgba(43,35,82,.25); font-weight: 800; }
+.frame img { width: 100%; display: block; } .frame button { border: 0; padding: 0; background: none; cursor: pointer; width: 100%; }
+.frame .ex-crayon { height: 210px; width: auto; } .frame.empty { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 180px; color: var(--ink); text-decoration: none; } .frame.empty svg { width: 90px; height: 90px; }
+
+/* góc phụ huynh */
+.rp-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.rp-stats div { border: 3px solid var(--ink); border-radius: 16px; background: #fff; text-align: center; padding: 10px; font-size: 17px; } .rp-stats b { display: block; font-size: 32px; }
+.rp-bars { display: grid; grid-template-columns: repeat(7, 1fr); align-items: end; gap: 6px; text-align: center; font-size: 15px; } .rp-bars div { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; } .rp-bars i { width: 70%; min-height: 3px; background: #35B34A; border-radius: 6px 6px 0 0; } .rp-bars em { font-style: normal; }
+.rp-thumbs { display: flex; flex-wrap: wrap; gap: 8px; } .rp-thumbs img { width: 130px; border: 3px solid var(--ink); border-radius: 8px; }
+.rp-zone li { font-size: 17px; }
+.optbtn { display: flex; justify-content: space-between; width: 100%; } .optbtn i { width: 56px; height: 30px; border-radius: 30px; background: #C9C4DA; border: 3px solid var(--ink); position: relative; } .optbtn i::after { content: ''; position: absolute; width: 18px; height: 18px; border-radius: 50%; background: #fff; top: 3px; left: 3px; transition: left .2s; } .optbtn[aria-pressed=true] i { background: #35B34A; } .optbtn[aria-pressed=true] i::after { left: 29px; }
+
+/* pha màu trong xưởng tô */
+.mixer { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; font-size: 28px; font-weight: 800; }
+.mixer button { width: 58px; height: 58px; border-radius: 50%; border: 4px solid var(--ink); background: var(--hex, #fff); cursor: pointer; font: 800 26px var(--font-display); color: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) { .anim g, .tile > *, .lvis-row span, .gc-art > *, .hint, .piece, .mosaic-grid, .pickland svg, .mission i { animation: none !important; } }
+body.has-welcome .ppfab, body[data-page=ho-chieu] .ppfab { display: none !important; }
+.swatch-pic { display: block; width: 100%; max-width: 120px; height: auto; margin: 0 auto; }

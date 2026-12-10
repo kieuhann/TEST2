@@ -1,0 +1,17 @@
+GIỌNG ĐỌC NGƯỜI THẬT CHO ECOCRAYON
+==================================
+Trang ưu tiên phát file thu âm người thật. Chưa có file thì dùng giọng tiếng Việt tự nhiên có sẵn trên máy
+(chọn giọng "Natural/Online" nếu máy có). Muốn giọng ấm, không máy móc: thu âm người thật.
+
+CÁCH LÀM
+1. Mở DANH-SACH-LOI-DOC.csv (Excel/Google Sheets). Cột "ma" là mã file, cột "cau" là câu cần đọc.
+   Danh sách này lấy từ các bài học, trò chơi và câu chuyện hiện có (khoảng 200 câu).
+   Câu nào chưa có trong danh sách: chơi thử trang, rồi mở Console (F12) gõ  copy(EC.voice.script())  để lấy danh sách đầy đủ trên máy đó.
+2. Thu từng câu bằng điện thoại ở chỗ yên tĩnh, cách miệng 15–20 cm. Gợi ý cách đọc:
+   - Giọng cô giáo mầm non: ấm, vui, hơi chậm, nhấn nhẹ từ khóa, không đọc đều đều.
+   - Câu hỏi lên giọng cuối câu; câu khen ("Đúng rồi!") đọc tươi, nhanh hơn.
+   - Mỗi nhân vật nên là một người hoặc một kiểu giọng cố định (Mầm Xanh, Giáo sư ECO, Rô-bốt Tái Chế, Bạn Trái Đất, Bé Sáp).
+3. Cắt và lưu file .mp3 (mono, 64 kbps là đủ), đặt tên theo mã: ví dụ c6b42622c.mp3. Chép vào thư mục audio/.
+4. Mở audio/manifest.js, thêm mã vào danh sách:
+      window.EC_AUDIO_FILES = ['c6b42622c', 'c4af0c0e7'];
+5. Nếu sửa chữ của một câu, mã của câu đó đổi theo: thu lại file và lấy mã mới từ EC.voice.script().
