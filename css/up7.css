@@ -148,13 +148,27 @@
 .mainnav a[data-nav="sobe"].on { background: #FFD1E6; }
 .mainnav a[data-nav="phuhuynh"].on { background: #D3E7FF; }
 
-/* ---------- Phiếu Bé Ngoan (Hoa 5 cánh) ---------- */
+/* ---------- Sổ Bé Ngoan (Hoa 5 cánh & 4 Huy hiệu khung bo tròn theo mẫu) ---------- */
 .pbn-book { border: 4px solid var(--ink) !important; border-radius: 34px !important; }
 .pbn-cover { text-align: center; }
 .pbn-flowers { display: flex; justify-content: center; gap: 10px; margin-bottom: 10px; }
 .pbn-flower { width: 56px; height: 56px; filter: drop-shadow(0 3px 0 rgba(42, 30, 92, .18)); transition: transform .25s; }
 .pbn-flower.lit { animation: pbnSpin 5s ease-in-out infinite; }
 @keyframes pbnSpin { 0%, 100% { transform: rotate(-6deg) scale(1); } 50% { transform: rotate(6deg) scale(1.07); } }
+
+.pp-badge .medal { width: 108px; height: auto; filter: drop-shadow(0 4px 0 rgba(42, 30, 92, .14)); }
+.pp-b-pill {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%;
+  padding: 6px 10px; border-radius: 16px; border: 3px solid #CFC8DF; background: #FFFDF8;
+  box-shadow: 0 3px 0 rgba(42, 30, 92, .1);
+}
+.pp-b-pill i { font-style: normal; font-size: 16px; line-height: 1; flex: none; }
+.pp-b-pill b { font-size: 15px; line-height: 1.2; color: var(--ink); }
+.pp-b-sub { font-size: 13px; font-weight: 700; opacity: .78; }
+.pp-badge.got.pp-b-sac-mau .pp-b-pill { border-color: #E89B10; background: #FFF9DF; }
+.pp-badge.got.pp-b-phep-thuat .pp-b-pill { border-color: #8F47D6; background: #FAF3FF; }
+.pp-badge.got.pp-b-tai-che .pp-b-pill { border-color: #249A2E; background: #F1FFF1; }
+.pp-badge.got.pp-b-hanh-tinh .pp-b-pill { border-color: #198CE0; background: #EFF9FF; }
 
 /* ---------- Rạp Phim Nhỏ & Phim trên vùng đất ---------- */
 .zfilm-slot .filmcard { max-width: 340px; }

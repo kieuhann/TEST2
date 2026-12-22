@@ -262,14 +262,123 @@
 
   /* ================= MẨU GIAO DIỆN ================= */
   A.star = function () { return '<svg class="star-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 16.9 6.2 20.1l1.4-6.4L2.7 9.3l6.5-.7z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>'; };
+  var medalSeq = 0;
   A.medal = function (icon, color, got, label) {
-    /* màu có thể là biến CSS (var(--t-...)): đặt qua style vì thuộc tính fill không nhận var() */
-    var isVar = got && color && color.indexOf('var(') === 0;
-    return svg('0 0 120 140', g(3,
-      p('M34 70 L22 132 L44 120 L56 138 L62 80 Z', got ? '#B8336A' : '#CFC6B6') +
-      p('M86 70 L98 132 L76 120 L64 138 L58 80 Z', got ? '#2F62B0' : '#CFC6B6') +
-      ci(60, 58, 46, got ? '#F2C230' : '#E6DED0') + ci(60, 58, 36, got ? (isVar ? '#FFFDF7' : color || '#FFFDF7') : '#F3EEE5', isVar ? ' style="fill:' + color + '"' : '')) +
-      '<g class="medal-ico">' + nest(icon, 31, 29, 58) + '</g>', 'medal' + (got ? ' got' : ''), label);
+    /* 4 huy hiệu thiết kế rực rỡ theo mẫu riêng của ECOCRAYON (tự chứa màu, không phụ thuộc CSS var để in được lên giấy khen) */
+    var cid = 'ecFl' + (++medalSeq);
+    function spk(x, y, s) {
+      return '<path d="M' + x + ' ' + (y - s) + ' Q' + x + ' ' + y + ' ' + (x + s) + ' ' + y + ' Q' + x + ' ' + y + ' ' + x + ' ' + (y + s) + ' Q' + x + ' ' + y + ' ' + (x - s) + ' ' + y + ' Q' + x + ' ' + y + ' ' + x + ' ' + (y - s) + ' Z" fill="#FFD23F"/>';
+    }
+    var CFG = {
+      'b-rainbow': {
+        rL: '#FF4E2A', rLB: '#B82914', rR: '#2E9BFF', rRB: '#1860B8',
+        ring: '#FFD23F', ringB: '#DE8A00', inner: '#FFFDF4', innerB: '#F0B624'
+      },
+      'b-beaker': {
+        rL: '#B874F8', rLB: '#7433B8', rR: '#B874F8', rRB: '#7433B8',
+        ring: '#B874F8', ringB: '#7433B8', inner: '#FFFDF8', innerB: '#9F5CE6'
+      },
+      'b-recycle': {
+        rL: '#49CE3A', rLB: '#1D8222', rR: '#49CE3A', rRB: '#1D8222',
+        ring: '#7CE632', ringB: '#1D8222', inner: '#FAFFF5', innerB: '#44B82A'
+      },
+      'earth': {
+        rL: '#32A4FF', rLB: '#1366B8', rR: '#32A4FF', rRB: '#1366B8',
+        ring: '#47B8FF', ringB: '#1366B8', inner: '#F7FDFF', innerB: '#2E9BFF'
+      }
+    };
+    var cfg = CFG[icon] || {
+      rL: '#E8457C', rLB: '#9E224E', rR: '#2E9BFF', rRB: '#1860B8',
+      ring: '#FFD23F', ringB: '#C78508', inner: '#FFFDF7', innerB: '#E6B830'
+    };
+    var rL = got ? cfg.rL : '#CCC8D6', rLB = got ? cfg.rLB : '#8D879E';
+    var rR = got ? cfg.rR : '#CCC8D6', rRB = got ? cfg.rRB : '#8D879E';
+    var ring = got ? cfg.ring : '#DDD9E6', ringB = got ? cfg.ringB : '#9B95AB';
+    var inner = got ? cfg.inner : '#F4F2F8', innerB = got ? cfg.innerB : '#C5C0D2';
+
+    /* Ruy-băng 2 bên xòe chữ V có đường chỉ nét đứt giống mẫu */
+    var ribbons =
+      '<g stroke-width="3" stroke-linejoin="round" stroke-linecap="round">' +
+        '<path d="M36 74 L12 108 L29 109 L36 125 L56 92 Z" fill="' + rL + '" stroke="' + rLB + '"/>' +
+        '<path d="M37 82 L20 105 M36 116 L51 92" fill="none" stroke="rgba(255,255,255,.78)" stroke-width="2" stroke-dasharray="3.5 3.5"/>' +
+        '<path d="M84 74 L108 108 L91 109 L84 125 L64 92 Z" fill="' + rR + '" stroke="' + rRB + '"/>' +
+        '<path d="M83 82 L100 105 M84 116 L69 92" fill="none" stroke="rgba(255,255,255,.78)" stroke-width="2" stroke-dasharray="3.5 3.5"/>' +
+      '</g>';
+
+    /* Vòng tròn huy hiệu nổi khối */
+    var body =
+      '<circle cx="60" cy="54" r="46" fill="' + ring + '" stroke="' + ringB + '" stroke-width="3.4"/>' +
+      '<path d="M24 38 A40 40 0 0 1 96 38" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="4.5" stroke-linecap="round"/>' +
+      '<circle cx="60" cy="54" r="37" fill="' + inner + '" stroke="' + innerB + '" stroke-width="2.6"/>';
+
+    /* Biểu tượng trung tâm thiết kế riêng cho từng huy hiệu */
+    var artInner = '';
+    if (icon === 'b-rainbow') {
+      artInner =
+        spk(33, 36, 4.2) + spk(87, 36, 4.2) + spk(60, 22, 3.2) +
+        '<path d="M30 62 A30 30 0 0 1 90 62" fill="none" stroke="#FF3B30" stroke-width="5.2" stroke-linecap="round"/>' +
+        '<path d="M34.5 62 A25.5 25.5 0 0 1 85.5 62" fill="none" stroke="#FF9500" stroke-width="5" stroke-linecap="round"/>' +
+        '<path d="M39 62 A21 21 0 0 1 81 62" fill="none" stroke="#FFD60A" stroke-width="4.8" stroke-linecap="round"/>' +
+        '<path d="M43.5 62 A16.5 16.5 0 0 1 76.5 62" fill="none" stroke="#34C759" stroke-width="4.6" stroke-linecap="round"/>' +
+        '<path d="M48 62 A12 12 0 0 1 72 62" fill="none" stroke="#0A84FF" stroke-width="4.4" stroke-linecap="round"/>' +
+        '<path d="M52 62 A8 8 0 0 1 68 62" fill="none" stroke="#AF52DE" stroke-width="4" stroke-linecap="round"/>' +
+        '<g fill="#DDF4FF" stroke="#B6E3FA" stroke-width="1.4">' +
+          '<circle cx="34" cy="67" r="9.5"/><circle cx="44" cy="64" r="9"/><circle cx="54" cy="70" r="8.5"/>' +
+          '<circle cx="66" cy="70" r="8.5"/><circle cx="76" cy="64" r="9"/><circle cx="86" cy="67" r="9.5"/>' +
+          '<ellipse cx="60" cy="73" rx="28" ry="8" fill="#EAF8FF" stroke="none"/>' +
+        '</g>';
+    } else if (icon === 'b-beaker') {
+      artInner =
+        spk(34, 44, 5.5) + spk(30, 58, 3.8) + spk(86, 44, 5.5) + spk(90, 58, 3.8) +
+        '<circle cx="64" cy="25" r="2.6" fill="#A65CF2" stroke="#4D2480" stroke-width="1.3"/>' +
+        '<circle cx="58" cy="22" r="1.8" fill="#D5A6FF" stroke="#4D2480" stroke-width="1.1"/>' +
+        '<defs><clipPath id="' + cid + '"><path d="M53 33 H67 V44 L80 68 Q82 75 74 75 H46 Q38 75 40 68 L53 44 Z"/></clipPath></defs>' +
+        '<path d="M53 33 H67 V44 L80 68 Q82 75 74 75 H46 Q38 75 40 68 L53 44 Z" fill="#FFFFFF"/>' +
+        '<g clip-path="url(#' + cid + ')">' +
+          '<rect x="36" y="48" width="48" height="5" fill="#FF3B30"/>' +
+          '<rect x="36" y="53" width="48" height="4.8" fill="#FF9500"/>' +
+          '<rect x="36" y="57.8" width="48" height="4.8" fill="#FFD60A"/>' +
+          '<rect x="36" y="62.6" width="48" height="4.8" fill="#34C759"/>' +
+          '<rect x="36" y="67.4" width="48" height="4.8" fill="#0099FF"/>' +
+          '<rect x="36" y="72.2" width="48" height="5" fill="#5856D6"/>' +
+        '</g>' +
+        '<path d="M53 33 H67 V44 L80 68 Q82 75 74 75 H46 Q38 75 40 68 L53 44 Z" fill="none" stroke="#2A1E5C" stroke-width="2.8" stroke-linejoin="round"/>' +
+        '<rect x="49" y="29" width="22" height="5" rx="2.5" fill="#FFFFFF" stroke="#2A1E5C" stroke-width="2.4"/>' +
+        '<path d="M50 56 L45 68" stroke="rgba(255,255,255,.7)" stroke-width="3" stroke-linecap="round"/>';
+    } else if (icon === 'b-recycle') {
+      artInner =
+        spk(33, 38, 4.5) + spk(87, 38, 4.5) + spk(30, 56, 3.6) + spk(90, 56, 3.6) +
+        /* Biểu tượng 3 mũi tên tái chế xanh lá sắc nét */
+        '<g fill="#45B82A" stroke="#1E6B18" stroke-width="2" stroke-linejoin="round">' +
+          '<path d="M47 34 L57 25 Q60 22 63 25 L71 35 L75 31 L73 44 L61 42 L65 39 L60 33 L54 39 Z"/>' +
+          '<path d="M77 45 L82 57 Q84 61 79 64 L68 64 L68 69 L58 60 L68 51 L68 56 L73 56 L70 49 Z"/>' +
+          '<path d="M53 64 L41 64 Q36 64 38 59 L43 49 L38 47 L49 41 L52 53 L48 51 L45 57 L53 57 Z"/>' +
+        '</g>' +
+        /* Hai lá mầm xanh ôm đáy vòng tròn */
+        '<path d="M32 69 Q46 69 57 84 Q42 84 32 69 Z" fill="#5BD63C" stroke="#1E6B18" stroke-width="2" stroke-linejoin="round"/>' +
+        '<path d="M88 69 Q74 69 63 84 Q78 84 88 69 Z" fill="#5BD63C" stroke="#1E6B18" stroke-width="2" stroke-linejoin="round"/>';
+    } else if (icon === 'earth') {
+      artInner =
+        spk(30, 44, 4.5) + spk(90, 44, 4.5) + spk(35, 30, 3.2) + spk(85, 30, 3.2) +
+        /* Quả địa cầu xanh dương - lục địa xanh lá */
+        '<circle cx="60" cy="48" r="21" fill="#1E90FF" stroke="#14488A" stroke-width="2.6"/>' +
+        '<path d="M44 42 C48 34 57 35 58 42 C59 47 52 50 49 55 C45 53 42 47 44 42 Z" fill="#5CD645" stroke="#1F7A24" stroke-width="1.4"/>' +
+        '<path d="M64 31 C73 32 79 39 80 47 C74 47 70 50 66 46 C62 42 61 35 64 31 Z" fill="#5CD645" stroke="#1F7A24" stroke-width="1.4"/>' +
+        '<path d="M56 56 C62 53 71 55 73 61 C69 66 61 68 56 64 C54 61 54 58 56 56 Z" fill="#5CD645" stroke="#1F7A24" stroke-width="1.4"/>' +
+        '<path d="M47 36 Q53 31 60 30" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2.8" stroke-linecap="round"/>' +
+        /* Đôi tay ấm áp nâng niu Trái Đất */
+        '<g fill="#FFC499" stroke="#C96D2E" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">' +
+          '<path d="M35 55 C34 65 40 75 51 79 L58 81 V71 L47 67 C43 65 41 60 40 54 C38 52 35 52 35 55 Z"/>' +
+          '<path d="M45 64 C47 64 51 67 55 69" fill="none" stroke="#C96D2E" stroke-width="1.8"/>' +
+          '<path d="M85 55 C86 65 80 75 69 79 L62 81 V71 L73 67 C77 65 79 60 80 54 C82 52 85 52 85 55 Z"/>' +
+          '<path d="M75 64 C73 64 69 67 65 69" fill="none" stroke="#C96D2E" stroke-width="1.8"/>' +
+        '</g>';
+    } else {
+      artInner = '<g class="medal-ico">' + nest(icon, 32, 26, 56) + '</g>';
+    }
+
+    var content = ribbons + body + (got ? artInner : '<g opacity=".45" style="filter:grayscale(1)">' + artInner + '</g>');
+    return svg('0 0 120 132', content, 'medal' + (got ? ' got' : ''), label);
   };
   A.pot = function (hex) {
     return svg('0 0 64 80', g(2.6, '<rect x="18" y="6" width="28" height="12" rx="3" fill="#8B5A2B"/>' +

@@ -142,8 +142,10 @@
         '<div class="pp-page"><h3 class="h3">🏅 4 Huy hiệu của bé</h3>' +
           '<div class="pp-badges">' + zs.map(function (z) {
             var got = prog.badges[z.id];
-            return '<a class="pp-badge' + (got ? ' got' : '') + '" href="#vung/' + z.id + '">' + A.medal(z.badge.icon, 'var(--t-' + z.color + ')', !!got) +
-              '<b>' + esc(z.badge.name) + '</b><span>' + (got ? '✓ ' + EC.fmtDate(got) : 'Vào ' + esc(z.name)) + '</span></a>';
+            var sideIco = z.id === 'phep-thuat' ? '🎨' : '🍃';
+            return '<a class="pp-badge pp-b-' + z.id + (got ? ' got' : '') + '" href="#vung/' + z.id + '">' + A.medal(z.badge.icon, 'var(--t-' + z.color + ')', !!got) +
+              '<div class="pp-b-pill"><i aria-hidden="true">' + sideIco + '</i><b>' + esc(z.badge.name) + '</b><i aria-hidden="true">' + sideIco + '</i></div>' +
+              '<span class="pp-b-sub">' + (got ? '✓ ' + EC.fmtDate(got) : 'Vào ' + esc(z.name)) + '</span></a>';
           }).join('') + '</div></div>' +
         '<div class="pp-page"><h3 class="h3">🗺️ Tiến độ 4 vùng khám phá</h3>' +
           '<div class="pp-zones">' + zs.map(function (z) {
