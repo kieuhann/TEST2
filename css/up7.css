@@ -310,6 +310,42 @@ a.en-tab { text-decoration: none; display: inline-flex; align-items: center; gap
 }
 
 /* =========================================================
+   BỘ MINH HỌA HOẠT HÌNH 3D (art-scenes.js) & GÓC TRƯNG BÀY TRONG SỔ BÉ NGOAN
+   ========================================================= */
+.as-svg { display: block; width: 100%; height: 100%; }
+.sc-ccard-pic .as-svg, .hz3-pic .as-svg, .zc-media .as-svg, .shc-art .as-svg, .zband-scene .as-svg { transition: transform .35s ease; }
+.sc-ccard:hover .sc-ccard-pic .as-svg, .hzone3d:hover .hz3-pic .as-svg, .zonecard-3d:hover .zc-media .as-svg { transform: scale(1.04); }
+.as-spin { animation: asSpin 10s linear infinite; }
+@keyframes asSpin { to { transform: rotate(360deg); } }
+.as-float { animation: asFloat 2.8s ease-in-out infinite; }
+@keyframes asFloat { 50% { transform: translateY(-6px); } }
+.as-bub { animation: asBub 2.2s ease-in-out infinite; }
+.as-bub2 { animation: asBub 2.8s ease-in-out infinite .6s; }
+@keyframes asBub { 50% { transform: translateY(-8px); opacity: .7; } }
+@media (prefers-reduced-motion: reduce) { .as-spin, .as-float, .as-bub, .as-bub2 { animation: none !important; } }
+
+/* Góc trưng bày thành quả gọn đẹp ngay trong Sổ Bé Ngoan */
+.pp-expo { display: flex; flex-direction: column; gap: 12px; }
+.pp-expo-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.pp-expo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 12px; }
+.pp-expo-card {
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 6px;
+  padding: 8px; border-radius: 18px; border: 2.5px solid var(--ink); background: #FFFFFF; color: var(--ink);
+  text-decoration: none; cursor: pointer; box-shadow: 0 4px 0 rgba(42, 30, 92, .16);
+  font-family: var(--font-display); font-weight: 800; font-size: 14px; text-align: center; line-height: 1.2;
+  transition: transform .13s;
+}
+.pp-expo-card:hover { transform: translateY(-3px); }
+.pp-expo-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; border: 2px solid #E2D9F5; display: block; }
+.pp-expo-card .ex-mini { height: 84px; width: auto; display: block; }
+.pp-expo-empty {
+  grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 14px;
+  border-radius: 18px; border: 2.5px dashed #C7BCEB; background: #FFFDF6; color: var(--ink);
+  text-decoration: none; font-weight: 800; font-size: 15.5px;
+}
+.pp-expo-empty svg { width: 44px; height: 44px; flex: none; }
+
+/* =========================================================
    KHU TRƯNG BÀY TRIỂN LÃM TRONG VƯƠNG QUỐC SẮC MÀU
    ========================================================= */
 .z-expo-box { display: flex; flex-direction: column; gap: 16px; background: linear-gradient(135deg, #FFF7E0, #FFE9F4); }

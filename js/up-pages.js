@@ -292,7 +292,7 @@
       /* 2. TRUNG TÂM HỌC TẬP: TRƯỜNG HỌC ECOCRAYON */
       '<section class="section-tight"><div class="wrap">' +
         '<a class="school-hero-card" href="#truong-hoc">' +
-          '<div class="shc-art"><img src="images/school-exterior.jpg" alt="Trường Học ECOCRAYON 3D" loading="lazy" decoding="async"></div>' +
+          '<div class="shc-art">' + (EC.artScenes ? EC.artScenes.school() : '<img src="images/school-exterior.jpg" alt="Trường Học ECOCRAYON 3D">') + '</div>' +
           '<div class="shc-copy">' +
             '<span class="shc-tag">TRUNG TÂM HỌC TẬP</span>' +
             '<h2 class="h2">🏫 Trường Học ECOCRAYON</h2>' +
@@ -309,7 +309,7 @@
         '<div class="home-zones3d">' + zs.map(function (z) {
           var s = EC.zoneStats(z);
           return '<a class="hzone3d c-' + z.color + (s.badge ? ' done' : '') + '" href="#vung/' + z.id + '">' +
-            '<div class="hz3-pic"><img src="' + (ZIMG[z.id] || '') + '" alt="' + esc(z.name) + '" loading="lazy" decoding="async">' +
+            '<div class="hz3-pic">' + (EC.artScenes ? EC.artScenes.zone(z.id) : '<img src="' + (ZIMG[z.id] || '') + '" alt="' + esc(z.name) + '">') +
               '<span class="hz3-char">' + A.character(z.char, s.badge ? 'wow' : 'happy') + '</span>' +
             '</div>' +
             '<div class="hz3-body"><b>' + esc(z.name) + '</b><span class="hz-badge">' + (s.badge ? '🏅 ' + esc(z.badge.name) : '⭐ ' + s.stars + '/' + s.starsMax + ' sao') + '</span></div>' +

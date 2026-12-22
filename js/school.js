@@ -139,7 +139,7 @@
         '</div>' +
 
         '<div class="sc-hero-stage sc-zoom">' +
-          '<img class="sc-photo" src="images/school-exterior.jpg" alt="Khuôn viên 3D Trường Học ECOCRAYON" fetchpriority="high" decoding="async">' +
+          (EC.artScenes ? EC.artScenes.school() : '<img class="sc-photo" src="images/school-exterior.jpg" alt="Khuôn viên Trường Học ECOCRAYON">') +
         '</div>' +
 
         '<div class="sc-dock">' +
@@ -152,7 +152,7 @@
         '<div class="sc-class-grid">' + CLASS_LIST.map(function (c) {
           var done = !!dm[c.id];
           return '<a class="sc-ccard c' + c.num + (done ? ' done' : '') + '" href="#truong-hoc/lop/' + c.id + '">' +
-            '<div class="sc-ccard-pic"><img src="' + c.img + '" alt="' + esc(c.name) + '" loading="lazy" decoding="async">' +
+            '<div class="sc-ccard-pic">' + (EC.artScenes ? EC.artScenes.classroom(c.id) : '<img src="' + c.img + '" alt="' + esc(c.name) + '">') +
               '<span class="sc-ccard-num">Lớp ' + c.num + '</span>' +
               (done ? '<span class="sc-ccard-done">✓ Đã học</span>' : '') +
             '</div>' +
@@ -186,7 +186,7 @@
         '<div class="sc-class-grid">' + CLASS_LIST.map(function (c) {
           var done = !!dm[c.id];
           return '<a class="sc-ccard c' + c.num + (done ? ' done' : '') + '" href="#truong-hoc/lop/' + c.id + '">' +
-            '<div class="sc-ccard-pic"><img src="' + c.img + '" alt="' + esc(c.name) + '" loading="eager" decoding="async">' +
+            '<div class="sc-ccard-pic">' + (EC.artScenes ? EC.artScenes.classroom(c.id) : '<img src="' + c.img + '" alt="' + esc(c.name) + '">') +
               '<span class="sc-ccard-num">Lớp ' + c.num + '</span>' +
               (done ? '<span class="sc-ccard-done">✓ Đã học</span>' : '') +
             '</div>' +
@@ -219,9 +219,9 @@
           '<a class="btn btn-sm c-la-dua" href="#vung/' + cl.zoneId + '">Đến ' + esc(cl.zoneName) + ' ➜</a>' +
         '</div>' +
 
-        /* Không gian 3D sắc nét của lớp học — tách biệt hoàn toàn với chữ & nút */
+        /* Không gian hoạt hình 3D sắc nét của lớp học — tách biệt hoàn toàn với chữ & nút */
         '<div class="sc-hero-stage sc-zoom" id="sc-room">' +
-          '<img class="sc-photo" src="' + cl.img + '" alt="Không gian 3D ' + esc(cl.name) + '" fetchpriority="high" decoding="async">' +
+          (EC.artScenes ? EC.artScenes.classroom(cl.id) : '<img class="sc-photo" src="' + cl.img + '" alt="Không gian ' + esc(cl.name) + '">') +
         '</div>' +
 
         /* Nút khám phá nhanh đồ vật trong lớp (nằm gọn dưới ảnh, không bao giờ đè lên ảnh) */

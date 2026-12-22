@@ -381,8 +381,8 @@ details.adult[open] summary { margin-bottom: 8px; }
 .seg button[aria-pressed="true"] { background: var(--c-nghe); color: var(--on-nghe); }
 
 /* Ghép cặp */
-.memgrid { display: grid; gap: 12px; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); max-width: 940px; margin-inline: auto; }
-.memcard { aspect-ratio: 3 / 4; perspective: 800px; border: 0; padding: 0; background: none; cursor: pointer; max-width: 100%; }
+.memgrid { width: 100%; display: grid; gap: 14px; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); max-width: 780px; margin-inline: auto; }
+.memcard { width: 100%; min-height: 150px; aspect-ratio: 3 / 4; perspective: 800px; border: 0; padding: 0; background: none; cursor: pointer; max-width: 100%; }
 .memcard-in { position: relative; width: 100%; height: 100%; transition: transform .45s ease; transform-style: preserve-3d; }
 .memcard.up .memcard-in, .memcard.matched .memcard-in { transform: rotateY(180deg); }
 .memface { position: absolute; inset: 0; backface-visibility: hidden; border: 2.5px solid var(--ink); border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px; text-align: center; }

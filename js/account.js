@@ -150,6 +150,13 @@
             var s = EC.zoneStats(z);
             return '<a class="pp-zone c-' + z.color + '" href="#vung/' + z.id + '"><span class="pz-name">' + esc(z.name) + '</span><div class="meter"><span style="width:' + s.pct + '%"></span></div><span class="pz-pct">' + s.pct + '%</span></a>';
           }).join('') + '</div></div>' +
+        '<div class="pp-page pp-expo">' +
+          '<div class="pp-expo-head">' +
+            '<div><h3 class="h3">🖼️ Góc trưng bày của bé</h3><p class="small muted" style="margin:2px 0 0">Tranh đã tô &amp; cây sáp bé sáng tạo</p></div>' +
+            '<div class="row"><a class="btn btn-sm" href="#to-mau">🎨 Tô thêm</a><a class="btn btn-sm btn-ghost" href="#trien-lam">Xem tất cả ➜</a></div>' +
+          '</div>' +
+          '<div class="pp-expo-grid" id="sbn-expo"><p class="small muted">Đang mở tác phẩm của bé…</p></div>' +
+        '</div>' +
         '<div class="pp-page pp-tree">' + A.tree(st) + '<div class="stack" style="gap:6px"><h3 class="h3">🌱 Cây của bé</h3><p class="big-stat">' + esc(EC.TREE[st].name) + '</p><p class="muted">' + esc(EC.TREE[st].say) + '</p></div></div>' +
         '<div class="pp-page pp-final' + (prog.title ? ' got' : '') + '"><h3 class="h2">🏆 NHÀ KHÁM PHÁ ECOCRAYON</h3>' +
           (prog.title
@@ -158,6 +165,32 @@
         '</div>' +
       '</div>' +
       '</div></section>';
+    var sbnExpo = $('#sbn-expo', view);
+    if (sbnExpo) {
+      EC.gallery.list(EC.auth.pid()).then(function (L) {
+        if (!sbnExpo.isConnected) return;
+        var crayons = (prog.myCrayons || []).slice(-3).reverse();
+        var cards = [];
+        L.slice(0, 4).forEach(function (a, i) {
+          cards.push('<button type="button" class="pp-expo-card" data-art-i="' + i + '" aria-label="Xem tranh ' + esc(a.title) + '"><img src="' + esc(a.thumb || a.img) + '" alt="' + esc(a.title) + '"><span>' + esc(a.title) + '</span></button>');
+        });
+        crayons.forEach(function (c) {
+          cards.push('<a class="pp-expo-card pp-expo-cr" href="#trien-lam">' + EC.crayonDesign(c, 'ex-mini') + '<span>' + esc(c.name) + '</span></a>');
+        });
+        if (!cards.length) {
+          sbnExpo.innerHTML = '<a class="pp-expo-empty" href="#to-mau">' + A.thing('b-crayon') + '<span>Chưa có tác phẩm nào — chạm để tô bức tranh đầu tiên nhé!</span></a>';
+        } else {
+          sbnExpo.innerHTML = cards.join('');
+          $$('[data-art-i]', sbnExpo).forEach(function (b) {
+            b.addEventListener('click', function () {
+              var a = L[+b.getAttribute('data-art-i')];
+              if (!a) return;
+              EC.modal('<img class="art-full" src="' + esc(a.img || a.thumb) + '" alt="' + esc(a.title) + '"><h2 id="modal-title">' + esc(a.title) + '</h2><div class="row" style="justify-content:center"><a class="btn btn-sm btn-ghost" href="#trien-lam" data-close>Mở Triển lãm</a><button class="btn btn-sm" type="button" data-close>Đóng</button></div>');
+            });
+          });
+        }
+      });
+    }
     if (prog.title) { EC.certificate(certName()).then(function (c) { var b = $('#cert-dl'); if (!b) return; var i = new Image(); i.className = 'cert-preview'; i.alt = 'Xem trước giấy khen'; i.src = c.toDataURL('image/jpeg', 0.85); b.parentNode.parentNode.insertBefore(i, b.parentNode); }); }
     if (prog.title) { $('#cert-dl').addEventListener('click', downloadCert); $('#cert-print').addEventListener('click', printCert); }
   }

@@ -139,10 +139,10 @@
   /* ================= THẺ VÙNG ĐẤT (trang chủ, khám phá) ================= */
   EC.zoneCard = function (z) {
     var s = EC.zoneStats(z), st = s.badge ? '🏅 Đã nhận huy hiệu' : s.pct > 0 ? 'Đang khám phá · ' + s.pct + '%' : 'Sẵn sàng khám phá';
-    var img = ZONE_IMG[z.id];
+    var art = EC.artScenes ? EC.artScenes.zone(z.id) : A.zoneScene(z.id, 0.85);
     return '<article class="zonecard zonecard-3d c-' + z.color + (s.badge ? ' is-done' : '') + '">' +
       '<a class="zc-media" href="#vung/' + z.id + '" aria-label="Vào ' + esc(z.name) + '">' +
-        (img ? '<img src="' + img + '" alt="' + esc(z.name) + '" loading="lazy" decoding="async">' : A.zoneScene(z.id, Math.max(0.5, EC.zoneLevel ? EC.zoneLevel(z) : 0.75))) +
+        art +
         '<span class="zc-chip-float">' + st + '</span>' +
         '<span class="zc-char-float">' + A.character(z.char, s.badge ? 'wow' : 'happy') + '</span>' +
       '</a>' +
@@ -221,7 +221,7 @@
 
       /* Trung tâm học tập: Trường học ECOCRAYON (học trước khi vào 4 vùng) */
       '<a class="school-hero-card" href="#truong-hoc">' +
-        '<div class="shc-art"><img src="images/school-exterior.jpg" alt="Trường Học ECOCRAYON 3D" loading="eager" decoding="async"></div>' +
+        '<div class="shc-art">' + (EC.artScenes ? EC.artScenes.school() : '<img src="images/school-exterior.jpg" alt="Trường Học ECOCRAYON 3D">') + '</div>' +
         '<div class="shc-copy">' +
           '<span class="shc-tag">TRUNG TÂM HỌC TẬP · ĐÃ HỌC ' + schoolDone + '/4 LỚP</span>' +
           '<h2 class="h2">🏫 Trường Học ECOCRAYON</h2>' +
@@ -293,7 +293,7 @@
           '<div class="zband-guide">' + EC.mascotLine(z.hello, 'happy', 'z-guide', z.char) + '</div>' +
         '</div>' +
         '<div class="zband-scene">' +
-          (zImg ? '<img src="' + zImg + '" alt="Cảnh quan ' + esc(z.name) + '" loading="eager" decoding="async">' : A.zoneScene(z.id, 0.85)) +
+          (EC.artScenes ? EC.artScenes.zone(z.id) : A.zoneScene(z.id, 0.85)) +
         '</div>' +
       '</div></div>' +
 
@@ -331,15 +331,6 @@
         '</div>' +
       '</div></section>' +
 
-      /* KHU TRƯNG BÀY THÀNH QUẢ: TRIỂN LÃM CỦA BÉ (chỉ nằm trong Vương quốc sắc màu, KHÔNG phải trò chơi) */
-      (z.id === 'sac-mau'
-        ? '<section class="section-tight c-sac-mau"><div class="wrap"><div class="sheet z-expo-box">' +
-            '<div class="z-expo-head"><div><span class="chip">🖼️ KHU TRƯNG BÀY THÀNH QUẢ</span><h2 class="h3" style="margin-top:6px">Triển lãm của bé</h2><p class="small muted" style="margin:4px 0 0">Nơi trưng bày những bức tranh đã tô và cây sáp sáng tạo bé hoàn thành.</p></div>' +
-              '<div class="row"><a class="btn btn-sm" href="#to-mau">🎨 Tô thêm tranh</a><a class="btn btn-sm btn-ghost" href="#trien-lam">Mở toàn bộ Triển lãm ➜</a></div></div>' +
-            '<div class="z-expo-grid" id="z-expo-preview"><p class="small muted">Đang mở tranh của bé…</p></div>' +
-          '</div></div></section>'
-        : '') +
-
       /* 4. BƯỚC 3: HOẠT ĐỘNG CHÍNH & NHẬN HUY HIỆU SỔ BÉ NGOAN */
       '<section class="section c-' + z.color + '"><div class="wrap stack" style="gap:18px">' +
         EC.head({ title: '🏅 Bước 3: Hoạt động chính &amp; Huy hiệu', sc: '--c' }) +
@@ -358,23 +349,6 @@
         '</div>' +
         (others.length ? '<nav class="row other-zones" aria-label="Vùng đất khác"><span class="small muted">Khám phá vùng khác:</span>' + others.map(function (o) { return '<a class="chip c-' + o.color + '" href="#vung/' + o.id + '">' + esc(o.name) + '</a>'; }).join('') + '</nav>' : '') +
       '</div></section>';
-    if (z.id === 'sac-mau') {
-      var expoBox = $('#z-expo-preview', view);
-      if (expoBox) {
-        EC.gallery.list(EC.auth.pid()).then(function (L) {
-          if (!expoBox.isConnected) return;
-          var crayons = (P.data.myCrayons || []).slice(-2).reverse();
-          var html = '';
-          L.slice(0, 4).forEach(function (a) {
-            html += '<a class="z-expo-item" href="#trien-lam"><img src="' + esc(a.thumb || a.img) + '" alt="' + esc(a.title) + '"><span>' + esc(a.title) + '</span></a>';
-          });
-          crayons.forEach(function (c) {
-            html += '<a class="z-expo-item z-expo-c" href="#trien-lam">' + EC.crayonDesign(c, 'ex-mini') + '<span>' + esc(c.name) + '</span></a>';
-          });
-          expoBox.innerHTML = html || '<a class="z-expo-empty" href="#to-mau">' + A.thing('b-crayon') + '<span>Chưa có tranh nào — bấm vào đây để tô bức tranh đầu tiên trưng bày nhé!</span></a>';
-        });
-      }
-    }
     if (first) showUnlock(z);
     V.autoSay(z.hello);
   }, function (n, zid) { var z = EC.zoneById(zid); return z ? z.name : 'Vùng đất'; });
