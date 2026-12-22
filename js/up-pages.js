@@ -172,12 +172,12 @@
     }
   }
 
-  /* ================= 3. PHIẾU BÉ NGOAN NỔI Ở GÓC PHẢI ================= */
+  /* ================= 3. SỔ BÉ NGOAN NỔI Ở GÓC PHẢI ================= */
   var fab = null, pop = null;
   function fabBuild() {
     if (fab) return;
     fab = document.createElement('div'); fab.className = 'ppfab'; fab.id = 'ppfab';
-    fab.innerHTML = '<button class="ppfab-btn" type="button" aria-expanded="false" aria-controls="pppop" aria-label="Phiếu bé ngoan"><span class="ppfab-ring"></span><span class="ppfab-ico" style="font-size:28px;line-height:1">🌸</span><span class="ppfab-n"></span></button>' +
+    fab.innerHTML = '<button class="ppfab-btn" type="button" aria-expanded="false" aria-controls="pppop" aria-label="Sổ Bé Ngoan"><span class="ppfab-ring"></span><span class="ppfab-ico" style="font-size:28px;line-height:1">🌸</span><span class="ppfab-n"></span></button>' +
       '<div class="pppop" id="pppop" hidden></div>';
     document.body.appendChild(fab); pop = $('#pppop', fab);
     $('.ppfab-btn', fab).addEventListener('click', function () {
@@ -203,14 +203,14 @@
   function fabPop() {
     var prof = EC.auth.profile(), prog = P.data, T = EC.totals(), lv = EC.levelOf(prog.xp), zs = EC.zones();
     pop.innerHTML =
-      '<div class="pp-head">' + EC.avatarHTML(prof, 46) + '<div class="stack" style="gap:2px;min-width:0"><b class="pp-name">' + esc(EC.auth.isGuest() ? 'Phiếu bé ngoan' : prof.displayName) + '</b><span class="small muted">Cấp ' + (lv.idx + 1) + ' · ' + esc(lv.name) + '</span></div></div>' +
+      '<div class="pp-head">' + EC.avatarHTML(prof, 46) + '<div class="stack" style="gap:2px;min-width:0"><b class="pp-name">' + esc(EC.auth.isGuest() ? 'Sổ Bé Ngoan' : prof.displayName) + '</b><span class="small muted">Cấp ' + (lv.idx + 1) + ' · ' + esc(lv.name) + '</span></div></div>' +
       '<div class="meter xp" role="progressbar" aria-label="Điểm kinh nghiệm" aria-valuenow="' + lv.pct + '" aria-valuemin="0" aria-valuemax="100"><span style="width:' + lv.pct + '%"></span></div>' +
       '<div class="pp-stamps">' + zs.map(function (z) {
         var got = !!prog.badges[z.id];
         return '<a class="pp-stamp' + (got ? ' got' : '') + '" href="#vung/' + z.id + '" title="' + esc(z.name) + '">' + A.medal(z.badge.icon, 'var(--t-' + z.color + ')', got) + '<span>' + esc(zshort(z)) + '</span></a>';
       }).join('') + '</div>' +
       '<div class="pp-line"><span>' + A.star() + ' <b>' + T.stars + '</b>/' + T.starsMax + ' sao</span><span><b>' + prog.xp + '</b> XP</span></div>' +
-      '<a class="btn btn-sm pp-open" href="#ho-chieu">🌸 Mở Phiếu bé ngoan</a>';
+      '<a class="btn btn-sm pp-open" href="#so-be-ngoan">🌸 Mở Sổ Bé Ngoan</a>';
   }
 
   /* ================= 2. GIỚI THIỆU VÙNG ĐẤT BẰNG NHÂN VẬT ================= */
@@ -258,83 +258,73 @@
     }
   }
 
-  /* ================= 1. MÀN CHÀO ĐẦU TIÊN ================= */
-  function welcome() {
-    if (store('ec_hello')) return;
-    var h = location.hash.replace(/^#/, ''); if (h && h !== 'trang-chu') { store('ec_hello', '1'); return; }
-    var box = document.createElement('div');
-    box.className = 'welcome welcome2'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Chào mừng đến ECOCRAYON');
-    box.innerHTML = '<div class="wl-card"><button class="wl-skip" type="button" data-skip>Bỏ qua</button><h2 class="wl-title">ECOCRAYON</h2><p class="wl-sub">Chào mừng bé đến với thế giới sắc màu thiên nhiên!</p>' +
-      EC.castHTML() + '<div class="row" style="justify-content:center;gap:12px"><button class="btn wl-start" type="button" data-school>🏫 Vào Trường Học</button><button class="btn wl-start c-la-dua" type="button" data-start>🗺️ Khám phá 4 vùng</button></div><p class="small muted">Chạm vào 7 bạn bút để nghe lời chào!</p></div>';
-    document.body.appendChild(box); document.body.classList.add('has-welcome');
-    EC.bindCast(box);
-    function close() { store('ec_hello', '1'); box.classList.add('out'); document.body.classList.remove('has-welcome'); setTimeout(function () { box.remove(); }, 350); }
-    box.addEventListener('click', function (e) {
-      if (e.target.closest('[data-skip]')) close();
-      else if (e.target.closest('[data-school]')) { S.play('door'); close(); EC.go('truong-hoc'); }
-      else if (e.target.closest('[data-start]')) { S.play('win'); close(); EC.go('kham-pha'); }
-    });
-    box.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
-    $('[data-start]', box).focus();
-  }
+  /* ================= 1. KHÔNG CHẶN TRANG CHỦ BẰNG POPUP ================= */
+  function welcome() { store('ec_hello', '1'); }
 
-  /* ================= 4. TRANG CHỦ GỌN GÀNG, ÍT CHỮ, NHIỀU HÌNH ================= */
+  /* ================= 4. TRANG CHỦ 3D THOÁNG ĐẸP, ÍT CHỮ, DỄ HIỂU ================= */
   EC.route('trang-chu', function (view) {
-    var zs = EC.zones(), PR = EC.PRODUCT;
+    var zs = EC.zones(), T = EC.totals();
+    var ZIMG = EC.ZONE_IMG || {
+      'sac-mau': 'images/zone-sac-mau.jpg',
+      'phep-thuat': 'images/zone-phep-thuat.jpg',
+      'tai-che': 'images/zone-tai-che.jpg',
+      'hanh-tinh': 'images/zone-hanh-tinh.jpg'
+    };
     view.innerHTML =
-      '<section class="hero2"><div class="wrap stack hero2-in"><h1 class="h1">Thế giới <span class="w2">ECOCRAYON!</span></h1>' +
-        EC.castHTML() +
-        '<div class="row hero-cta"><a class="btn wl-start" href="#truong-hoc">🏫 Vào Trường Học 3D</a><a class="btn wl-start c-la-dua" href="#kham-pha">🗺️ 4 Vùng Khám Phá</a></div>' +
+      /* 1. HERO 3D LỚN, NHÂN VẬT HƯỚNG DẪN & NÚT BẮT ĐẦU KHÁM PHÁ NỔI BẬT */
+      '<section class="hero3d"><div class="wrap hero3d-grid">' +
+        '<div class="hero3d-copy">' +
+          '<span class="hero3d-pill">🌿 Bút sáp từ rau củ thiên nhiên</span>' +
+          '<h1 class="h1">Khám phá thế giới <span class="w2">ECOCRAYON</span></h1>' +
+          '<div class="hero3d-guide">' +
+            EC.mascotLine('Chào bé! Mình là Bé Sáp. Cùng học ở Trường học và khám phá 4 vùng đất sắc màu nhé!', 'wow', 'home-guide', 'besap') +
+          '</div>' +
+          '<div class="hero3d-cta">' +
+            '<a class="btn btn-hero-main" href="#kham-pha">🚀 Bắt đầu khám phá</a>' +
+            '<a class="btn btn-ghost" href="#truong-hoc">🏫 Vào Trường Học</a>' +
+          '</div>' +
+        '</div>' +
+        '<div class="hero3d-visual">' +
+          '<img src="images/hero-ecocrayon.jpg" alt="Bé Sáp ECOCRAYON cùng 7 cây bút sáp và rau củ thiên nhiên" fetchpriority="high" decoding="async">' +
+        '</div>' +
       '</div></section>' +
 
+      /* 2. TRUNG TÂM HỌC TẬP: TRƯỜNG HỌC ECOCRAYON */
       '<section class="section-tight"><div class="wrap">' +
         '<a class="school-hero-card" href="#truong-hoc">' +
-          '<div class="shc-art">' + (EC.schoolArt ? EC.schoolArt.miniPreview() : '🏫') + '</div>' +
+          '<div class="shc-art"><img src="images/school-exterior.jpg" alt="Trường Học ECOCRAYON 3D" loading="lazy" decoding="async"></div>' +
           '<div class="shc-copy">' +
-            '<span class="shc-tag">TRUNG TÂM HỌC TẬP 3D</span>' +
-            '<h2 class="h2">Trường Học ECOCRAYON</h2>' +
+            '<span class="shc-tag">TRUNG TÂM HỌC TẬP</span>' +
+            '<h2 class="h2">🏫 Trường Học ECOCRAYON</h2>' +
+            '<p class="shc-desc">Học nhanh qua 4 lớp học trước khi lên đường khám phá 4 vùng đất!</p>' +
             '<div class="shc-pills"><span>🎨 Nghệ thuật</span><span>🧪 Khoa học</span><span>♻️ Môi trường</span><span>🌱 Thiên nhiên</span></div>' +
-            '<span class="btn btn-sm">🚪 Bước vào sân trường ➜</span>' +
+            '<span class="btn btn-sm">🚪 Bước vào trường ➜</span>' +
           '</div>' +
         '</a>' +
       '</div></section>' +
 
-      '<section class="section-tight"><div class="wrap">' +
-        EC.head({ title: '🗺️ 4 Vùng Đất Nhận Huy Hiệu', sc: '--c-la-dua', side: '<a class="btn btn-sm btn-ghost" href="#kham-pha">Bản đồ</a>' }) +
-        '<div class="home-zones">' + zs.map(function (z) {
+      /* 3. 4 VÙNG KHÁM PHÁ 3D ĐẶC TRƯNG */
+      '<section class="section-tight"><div class="wrap stack" style="gap:16px">' +
+        EC.head({ title: '🗺️ 4 Vùng Khám Phá', sc: '--c-la-dua', side: '<a class="btn btn-sm btn-ghost" href="#kham-pha">Xem tất cả ➜</a>' }) +
+        '<div class="home-zones3d">' + zs.map(function (z) {
           var s = EC.zoneStats(z);
-          return '<a class="hzone c-' + z.color + (s.badge ? ' done' : '') + '" href="#vung/' + z.id + '">' +
-            '<div class="hz-char">' + A.character(z.char, s.badge ? 'wow' : 'happy') + '</div>' +
-            '<div class="hz-info"><b>' + esc(z.name) + '</b><span class="hz-badge">' + (s.badge ? '🏅 ' + esc(z.badge.name) : '⭐ ' + s.stars + '/' + s.starsMax + ' sao') + '</span></div>' +
+          return '<a class="hzone3d c-' + z.color + (s.badge ? ' done' : '') + '" href="#vung/' + z.id + '">' +
+            '<div class="hz3-pic"><img src="' + (ZIMG[z.id] || '') + '" alt="' + esc(z.name) + '" loading="lazy" decoding="async">' +
+              '<span class="hz3-char">' + A.character(z.char, s.badge ? 'wow' : 'happy') + '</span>' +
+            '</div>' +
+            '<div class="hz3-body"><b>' + esc(z.name) + '</b><span class="hz-badge">' + (s.badge ? '🏅 ' + esc(z.badge.name) : '⭐ ' + s.stars + '/' + s.starsMax + ' sao') + '</span></div>' +
           '</a>';
         }).join('') + '</div>' +
       '</div></section>' +
 
+      /* 4. LỐI VÀO NHANH GỌN GÀNG */
       '<section class="section-tight"><div class="wrap">' +
-        EC.head({ title: '✨ Chơi & Học Vui', sc: '--c-bap-cai' }) +
-        '<nav class="doors" aria-label="Hoạt động vui">' + [
-          ['tieng-anh', '🍎 Tiếng Anh rau củ', A.ingredient('ca-rot', '', 'Carrot')],
-          ['tro-choi', '🎮 Trò chơi', A.character('robo', 'happy')],
-          ['phim', '🎬 Rạp phim nhỏ', A.character('eco', 'happy')],
-          ['to-mau', '🎨 Tô màu & Triển lãm', A.crayonChar(EC.COLORS[0], 'happy')]
-        ].map(function (d, k) { return '<a class="door d' + k + '" href="#' + d[0] + '"><span>' + d[2] + '</span><b>' + d[1] + '</b></a>'; }).join('') + '</nav>' +
-      '</div></section>' +
-
-      '<section class="section-tight"><div class="wrap">' +
-        EC.head({ title: '🖍️ 7 Bạn Bút Màu Thiên Nhiên', sc: '--c-den', side: '<a class="btn btn-sm btn-ghost" href="#trien-lam">🖼️ Triển lãm</a>' }) +
-        '<div class="crayon-rail">' + EC.COLORS.map(function (c, k) {
-          return '<a class="crayon-pal c-' + c.id + '" href="#mau-' + c.id + '" style="--k:' + k + '">' + A.crayonChar(c, 'happy') + '<span>' + esc(c.color) + '</span></a>';
-        }).join('') + '</div>' +
-      '</div></section>' +
-
-      '<section class="section-tight"><div class="wrap stack" style="gap:14px">' +
-        '<details class="adult"><summary>👪 Góc người lớn: QR &amp; Thông tin sản phẩm</summary><div class="stack" style="gap:12px">' +
-          '<div class="qr-world">' + EC.worldQR() + '</div>' +
-          '<p>' + esc(PR.intro) + '</p>' +
-          '<nav class="grownups" aria-label="Dành cho người lớn"><a href="#phu-huynh">Phụ huynh &amp; giáo viên</a><a href="#huong-dan">Hướng dẫn</a><a href="#ve-ecocrayon">Về ECOCRAYON</a><a href="#ho-so" data-sound>Âm thanh &amp; Giọng đọc</a></nav>' +
-        '</div></details>' +
+        '<div class="home-quick">' +
+          '<a class="hq-card hq1" href="#tro-choi"><span class="hq-ico">🎮</span><div><b>Trò chơi &amp; Tiếng Anh</b><span>16 trò chơi, tô màu và từ vựng rau củ</span></div></a>' +
+          '<a class="hq-card hq2" href="#so-be-ngoan"><span class="hq-ico">🌸</span><div><b>Sổ Bé Ngoan (' + T.badges + '/4)</b><span>Lưu 4 huy hiệu, sao thưởng &amp; triển lãm</span></div></a>' +
+          '<a class="hq-card hq3" href="#vuon-mau"><span class="hq-ico">🖍️</span><div><b>7 Bạn Bút Sáp Thiên Nhiên</b><span>Khám phá màu sắc từ rau củ quanh bé</span></div></a>' +
+        '</div>' +
       '</div></section>';
-    EC.bindCast(view);
   }, '');
 
   /* ================= GẮN VÀO TRANG SAU KHI VẼ XONG ================= */

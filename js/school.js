@@ -9,16 +9,22 @@
 
   var CLASSES = {
     'nghe-thuat': {
-      id: 'nghe-thuat', num: 1, name: 'Lớp Học Nghệ Thuật', icon: '🎨', color: '#FF6B9D',
+      id: 'nghe-thuat', num: 1, name: 'Lớp học nghệ thuật', short: 'Nhận biết màu sắc, phối màu và tô màu', icon: '🎨', color: '#FF6B9D',
+      img: 'images/class-art.jpg',
       teacher: 'Cô Họa Sĩ Mầm Xanh', teacherIco: '👩‍🎨',
-      intro: 'Chào bé! Ở Lớp Nghệ Thuật, mình cùng học pha màu cơ bản và tô màu thật đẹp nhé!',
+      intro: 'Chào bé! Ở Lớp học nghệ thuật, mình cùng nhận biết màu sắc, pha màu và tô màu nhé!',
       zoneId: 'sac-mau', zoneName: 'Vương quốc sắc màu', badgeName: 'Nhà sáng tạo sắc màu',
       roomFn: 'roomArt',
+      hotspots: [
+        { key: 'board', ico: '🎨', label: '3 màu cơ bản' },
+        { key: 'shelf', ico: '🖍️', label: 'Kệ màu sáp' },
+        { key: 'easel', ico: '🖼️', label: 'Giá trưng bày' }
+      ],
       objs: {
         board: 'Đỏ, Vàng và Xanh dương là 3 màu cơ bản tạo ra rất nhiều màu đẹp!',
-        shelf: 'Trên kệ có 7 bạn bút sáp thiên nhiên và các hũ màu nước tươi sáng.',
-        easel: 'Đây là giá trưng bày những bức tranh đẹp nhất của các bạn nhỏ!',
-        teacher: 'Bé thử trộn màu hoặc tô tranh bên dưới nhé!'
+        shelf: 'Trên kệ có 7 bạn bút sáp thiên nhiên và các hũ màu tươi sáng.',
+        easel: 'Đây là giá trưng bày những bức tranh thiên nhiên rực rỡ của các bạn nhỏ!',
+        teacher: 'Bé thử pha màu hoặc tô tranh bên dưới nhé!'
       },
       acts: [
         { id: 'mix', label: '🎨 Phối 3 màu cơ bản' },
@@ -26,15 +32,21 @@
       ]
     },
     'khoa-hoc': {
-      id: 'khoa-hoc', num: 2, name: 'Lớp Học Khoa Học', icon: '🧪', color: '#8F5CF6',
+      id: 'khoa-hoc', num: 2, name: 'Lớp học khoa học', short: 'Tìm hiểu rau củ và sắc tố tự nhiên', icon: '🧪', color: '#8F5CF6',
+      img: 'images/class-science.jpg',
       teacher: 'Giáo sư ECO', teacherIco: '👨‍🔬',
-      intro: 'Xin chào nhà khoa học nhí! Cùng khám phá màu sắc kỳ diệu từ rau củ thiên nhiên nào!',
+      intro: 'Xin chào nhà khoa học nhí! Cùng tìm hiểu rau củ và sắc tố tự nhiên nhé!',
       zoneId: 'phep-thuat', zoneName: 'Phòng thí nghiệm phép thuật', badgeName: 'Nhà khoa học nhí',
       roomFn: 'roomScience',
+      hotspots: [
+        { key: 'board', ico: '🥕', label: 'Rau củ tạo màu' },
+        { key: 'jars', ico: '🧪', label: '6 lọ sắc tố' },
+        { key: 'labtable', ico: '🔍', label: 'Bàn thí nghiệm' }
+      ],
       objs: {
-        board: 'Cà rốt màu cam, củ dền màu đỏ hồng, bắp cải cho màu tím tự nhiên!',
+        board: 'Cà rốt cho màu cam, củ dền màu đỏ hồng, bắp cải tím và hoa đậu biếc cho màu tím xanh tự nhiên!',
         jars: '6 lọ sắc tố thiên nhiên được chiết xuất từ rau củ và hoa lá quanh ta.',
-        labtable: 'Bàn thí nghiệm có ống nghiệm và các mẫu rau củ thật để quan sát!',
+        labtable: 'Bàn thí nghiệm có ống nghiệm, kính lúp và mẫu rau củ thật để quan sát!',
         teacher: 'Chạm chọn hoạt động bên dưới để làm thí nghiệm cùng ta nhé!'
       },
       acts: [
@@ -43,14 +55,20 @@
       ]
     },
     'moi-truong': {
-      id: 'moi-truong', num: 3, name: 'Lớp Học Môi Trường', icon: '♻️', color: '#FF8C2E',
+      id: 'moi-truong', num: 3, name: 'Lớp học môi trường', short: 'Phân loại rác và tái chế đồ cũ', icon: '♻️', color: '#FF8C2E',
+      img: 'images/class-eco.jpg',
       teacher: 'Thầy Rô-bốt Tái Chế', teacherIco: '🤖',
-      intro: 'Bíp bíp! Chào bé đến Lớp Môi Trường! Cùng học phân loại rác và bảo vệ Trái Đất xanh nhé!',
+      intro: 'Bíp bíp! Chào bé đến Lớp học môi trường! Cùng học phân loại rác và tái chế nhé!',
       zoneId: 'tai-che', zoneName: 'Thành phố tái chế', badgeName: 'Chiến binh tái chế',
       roomFn: 'roomEco',
+      hotspots: [
+        { key: 'bins', ico: '🗑️', label: '4 thùng phân loại' },
+        { key: 'crafts', ico: '💡', label: 'Đồ tái chế xinh' },
+        { key: 'board', ico: '♻️', label: 'Quy tắc 3 bước xanh' }
+      ],
       objs: {
         board: 'Nhớ 3 bước xanh: Rửa sạch, để khô và bỏ rác vào đúng thùng phân loại!',
-        crafts: 'Lõi giấy làm ống cắm bút, chai nhựa làm chậu cây, carton làm ô tô đồ chơi!',
+        crafts: 'Lõi giấy làm ống cắm bút, chai nhựa làm chậu cây, hộp carton làm ô tô đồ chơi!',
         bins: '4 thùng rác: Xanh dương (Giấy), Vàng (Nhựa), Xám (Kim loại), Xanh lá (Hữu cơ).',
         teacher: 'Bíp bíp! Bé thử phân loại rác ở hoạt động bên dưới nhé!'
       },
@@ -60,11 +78,17 @@
       ]
     },
     'thien-nhien': {
-      id: 'thien-nhien', num: 4, name: 'Lớp Học Thiên Nhiên', icon: '🌱', color: '#36BD5B',
+      id: 'thien-nhien', num: 4, name: 'Lớp học thiên nhiên', short: 'Tìm hiểu hạt giống, cây trồng và cách chăm sóc cây', icon: '🌱', color: '#36BD5B',
+      img: 'images/class-nature.jpg',
       teacher: 'Cô Bạn Trái Đất', teacherIco: '👩‍🌾',
-      intro: 'Chào bé yêu thiên nhiên! Cùng tìm hiểu hạt giống, vòng đời của cây và tập gieo hạt nhé!',
+      intro: 'Chào bé yêu thiên nhiên! Cùng tìm hiểu hạt giống, cây trồng và cách chăm sóc cây nhé!',
       zoneId: 'hanh-tinh', zoneName: 'Hành tinh xanh', badgeName: 'Người bạn thiên nhiên',
       roomFn: 'roomNature',
+      hotspots: [
+        { key: 'lifecycle', ico: '🌻', label: 'Vòng đời của cây' },
+        { key: 'pots', ico: '🪴', label: 'Chậu cây & Rau củ' },
+        { key: 'window', ico: '☀️', label: 'Khu vườn nắng ấm' }
+      ],
       objs: {
         window: 'Nhìn qua cửa sổ kìa! Khu vườn rau củ đang tắm nắng thật tươi tốt!',
         lifecycle: 'Cây lớn qua 4 bước: Hạt giống → Nảy mầm → Cây con → Ra hoa kết quả.',
@@ -77,6 +101,7 @@
       ]
     }
   };
+  var CLASS_LIST = [CLASSES['nghe-thuat'], CLASSES['khoa-hoc'], CLASSES['moi-truong'], CLASSES['thien-nhien']];
 
   function doneMap() {
     var d = P.data.done || {}, out = {};
@@ -102,87 +127,77 @@
   }
 
   /* =====================================================================
-     1. BÊN NGOÀI TRƯỜNG HỌC (SÂN TRƯỜNG 3D)
+     1. BÊN NGOÀI TRƯỜNG HỌC (SÂN TRƯỜNG 3D — SẠCH, KHÔNG ĐÈ CHỮ/ẢNH)
      ===================================================================== */
   function renderExterior(view) {
     var dm = doneMap(), count = Object.keys(dm).length;
     view.innerHTML =
       '<section class="section-tight"><div class="wrap sc-wrap">' +
         '<div class="sc-topbar">' +
-          '<div class="sc-crumbs"><a class="btn btn-sm btn-ghost" href="#trang-chu">‹ Trang chủ</a><span class="sc-title-pill">🏫 ECOCRAYON SCHOOL</span></div>' +
-          '<div class="row"><a class="btn btn-sm c-la-dua" href="#kham-pha">🗺️ 4 Vùng khám phá</a></div>' +
+          '<div class="sc-crumbs"><a class="btn btn-sm btn-ghost" href="#kham-pha">‹ Khám phá</a><span class="sc-title-pill">🏫 Trường Học ECOCRAYON</span></div>' +
+          '<div class="row"><span class="chip">⭐ Đã học ' + count + '/4 lớp</span><a class="btn btn-sm c-la-dua" href="#kham-pha">🗺️ 4 Vùng khám phá</a></div>' +
         '</div>' +
-        '<div class="sc-stage-card sc-zoom" id="sc-stage">' + EC.schoolArt.exterior(count) + '</div>' +
+
+        '<div class="sc-hero-stage sc-zoom">' +
+          '<img class="sc-photo" src="images/school-exterior.jpg" alt="Khuôn viên 3D Trường Học ECOCRAYON" fetchpriority="high" decoding="async">' +
+        '</div>' +
+
         '<div class="sc-dock">' +
-          '<button type="button" class="btn btn-big" id="sc-enter-btn">🚪 Bước vào trong trường</button>' +
-          '<button type="button" class="btn btn-ghost" id="sc-sign-btn">🧭 Xem 4 lớp học</button>' +
-          '<div class="sc-dock-bubble" id="sc-ext-msg" aria-live="polite"><span>👋</span><span>Nhấn vào cổng hoặc cửa chính để vào hành lang!</span></div>' +
+          '<div class="sc-dock-info"><b>Trung tâm học tập trước khi khám phá 4 vùng</b><span>Vào hành lang chọn 1 trong 4 lớp học ngắn gọn, dễ hiểu!</span></div>' +
+          '<div class="row" style="gap:10px">' +
+            '<button type="button" class="btn btn-big" id="sc-enter-btn">🚪 Vào hành lang 4 lớp</button>' +
+          '</div>' +
         '</div>' +
-      '</div></section>';
 
-    var msg = $('#sc-ext-msg', view);
-    function say(ico, txt) {
-      msg.innerHTML = '<span>' + ico + '</span><span>' + esc(txt) + '</span>';
-      if (V && V.say) V.say(txt);
-    }
-    function enter() {
-      S.play('door');
-      EC.go('truong-hoc/hanh-lang');
-    }
-    function showSignpost() {
-      S.play('pop');
-      EC.modal(
-        '<h2 id="modal-title">🧭 Bản đồ 4 lớp học</h2>' +
-        '<div class="sc-door-cards" style="grid-template-columns:repeat(2,1fr);margin:14px 0">' +
-          EC.schoolArt.DOORS.map(function (d) {
-            return '<a class="sc-dcard c' + d.num + (dm[d.id] ? ' done' : '') + '" href="#truong-hoc/lop/' + d.id + '" data-close>' +
-              '<span class="sc-dcard-ico">' + d.icon + '</span><b>' + esc(d.name) + '</b><span>' + (dm[d.id] ? '✓ Đã học' : esc(d.sub)) + '</span></a>';
-          }).join('') +
-        '</div>' +
-        '<div class="row" style="justify-content:center"><button type="button" class="btn" data-close>Đóng</button></div>'
-      );
-    }
-
-    $('#sc-enter-btn', view).addEventListener('click', enter);
-    $('#sc-sign-btn', view).addEventListener('click', showSignpost);
-    bindSvgClicks($('#sc-stage', view), {
-      enter: enter,
-      signpost: showSignpost,
-      kid1: function () { S.play('boing'); say('👧', 'Chào bạn! Vào Lớp Nghệ Thuật pha màu vui lắm đó!'); },
-      kid2: function () { S.play('boing'); say('👦', 'Học ở trường xong tụi mình ra 4 vùng lấy huy hiệu nhé!'); },
-      kid3: function () { S.play('boing'); say('🧒', 'Sân trường ECOCRAYON vừa đẹp vừa nhiều cây xanh!'); }
-    });
-  }
-
-  /* =====================================================================
-     2. HÀNH LANG CHÍNH BÊN TRONG TRƯỜNG HỌC (4 CỬA LỚP)
-     ===================================================================== */
-  function renderHallway(view) {
-    var dm = doneMap();
-    view.innerHTML =
-      '<section class="section-tight"><div class="wrap sc-wrap">' +
-        '<div class="sc-topbar">' +
-          '<div class="sc-crumbs"><a class="btn btn-sm btn-ghost" href="#truong-hoc">‹ Ra sân trường</a><span class="sc-title-pill">🏫 Hành lang 4 lớp học</span></div>' +
-          '<div class="row"><a class="btn btn-sm c-la-dua" href="#kham-pha">🗺️ 4 Vùng khám phá</a></div>' +
-        '</div>' +
-        '<div class="sc-stage-card sc-zoom" id="sc-hall">' + EC.schoolArt.hallway(dm) + '</div>' +
-        '<div class="sc-door-cards">' + EC.schoolArt.DOORS.map(function (d) {
-          var done = !!dm[d.id];
-          return '<a class="sc-dcard c' + d.num + (done ? ' done' : '') + '" href="#truong-hoc/lop/' + d.id + '">' +
-            '<span class="sc-dcard-ico">' + d.icon + '</span>' +
-            '<b>' + esc(d.name) + '</b>' +
-            '<span>' + (done ? '✓ Đã hoàn thành' : esc(d.sub)) + '</span>' +
+        '<div class="sc-class-grid">' + CLASS_LIST.map(function (c) {
+          var done = !!dm[c.id];
+          return '<a class="sc-ccard c' + c.num + (done ? ' done' : '') + '" href="#truong-hoc/lop/' + c.id + '">' +
+            '<div class="sc-ccard-pic"><img src="' + c.img + '" alt="' + esc(c.name) + '" loading="lazy" decoding="async">' +
+              '<span class="sc-ccard-num">Lớp ' + c.num + '</span>' +
+              (done ? '<span class="sc-ccard-done">✓ Đã học</span>' : '') +
+            '</div>' +
+            '<div class="sc-ccard-body">' +
+              '<h3>' + c.icon + ' ' + esc(c.name) + '</h3>' +
+              '<p>' + esc(c.short) + '</p>' +
+              '<span class="sc-ccard-go">Vào lớp học ➜</span>' +
+            '</div>' +
           '</a>';
         }).join('') + '</div>' +
       '</div></section>';
 
-    bindSvgClicks($('#sc-hall', view), {
-      _any: function (cid) {
-        if (!CLASSES[cid]) return;
-        S.play('door');
-        EC.go('truong-hoc/lop/' + cid);
-      }
+    $('#sc-enter-btn', view).addEventListener('click', function () {
+      S.play('door');
+      EC.go('truong-hoc/hanh-lang');
     });
+  }
+
+  /* =====================================================================
+     2. HÀNH LANG CHÍNH BÊN TRONG TRƯỜNG HỌC (4 LỚP HỌC 3D RIÊNG BIỆT)
+     ===================================================================== */
+  function renderHallway(view) {
+    var dm = doneMap(), count = Object.keys(dm).length;
+    view.innerHTML =
+      '<section class="section-tight"><div class="wrap sc-wrap">' +
+        '<div class="sc-topbar">' +
+          '<div class="sc-crumbs"><a class="btn btn-sm btn-ghost" href="#truong-hoc">‹ Sân trường</a><span class="sc-title-pill">🏫 Hành lang 4 lớp học</span></div>' +
+          '<div class="row"><span class="chip">⭐ ' + count + '/4 lớp</span><a class="btn btn-sm c-la-dua" href="#kham-pha">🗺️ 4 Vùng khám phá</a></div>' +
+        '</div>' +
+        '<div class="sc-dock-bubble"><span>👆</span><span>Chọn một lớp học bên dưới để bắt đầu bài học ngắn nhé!</span></div>' +
+        '<div class="sc-class-grid">' + CLASS_LIST.map(function (c) {
+          var done = !!dm[c.id];
+          return '<a class="sc-ccard c' + c.num + (done ? ' done' : '') + '" href="#truong-hoc/lop/' + c.id + '">' +
+            '<div class="sc-ccard-pic"><img src="' + c.img + '" alt="' + esc(c.name) + '" loading="eager" decoding="async">' +
+              '<span class="sc-ccard-num">Lớp ' + c.num + '</span>' +
+              (done ? '<span class="sc-ccard-done">✓ Đã học</span>' : '') +
+            '</div>' +
+            '<div class="sc-ccard-body">' +
+              '<h3>' + c.icon + ' ' + esc(c.name) + '</h3>' +
+              '<p>' + esc(c.short) + '</p>' +
+              '<span class="sc-ccard-go">Mở cửa vào lớp ➜</span>' +
+            '</div>' +
+          '</a>';
+        }).join('') + '</div>' +
+      '</div></section>';
   }
 
   /* =====================================================================
@@ -197,15 +212,25 @@
       '<section class="section-tight"><div class="wrap sc-wrap">' +
         '<div class="sc-topbar">' +
           '<div class="sc-crumbs">' +
-            '<a class="btn btn-sm btn-ghost" href="#truong-hoc/hanh-lang">‹ Hành lang</a>' +
+            '<a class="btn btn-sm btn-ghost" href="#truong-hoc/hanh-lang">‹ 4 Lớp học</a>' +
             '<a class="btn btn-sm btn-ghost" href="#truong-hoc">🌳 Sân trường</a>' +
             '<span class="sc-title-pill" style="background:' + cl.color + ';color:#fff">' + cl.icon + ' ' + esc(cl.name) + '</span>' +
           '</div>' +
-          '<a class="btn btn-sm c-la-dua" href="#vung/' + cl.zoneId + '">Thực hành: ' + esc(cl.zoneName) + ' ➜</a>' +
+          '<a class="btn btn-sm c-la-dua" href="#vung/' + cl.zoneId + '">Đến ' + esc(cl.zoneName) + ' ➜</a>' +
         '</div>' +
 
-        /* Không gian 3D riêng biệt của lớp học (chạm vào đồ vật để nghe giải thích!) */
-        '<div class="sc-stage-card sc-zoom" id="sc-room">' + EC.schoolArt[cl.roomFn]() + '</div>' +
+        /* Không gian 3D sắc nét của lớp học — tách biệt hoàn toàn với chữ & nút */
+        '<div class="sc-hero-stage sc-zoom" id="sc-room">' +
+          '<img class="sc-photo" src="' + cl.img + '" alt="Không gian 3D ' + esc(cl.name) + '" fetchpriority="high" decoding="async">' +
+        '</div>' +
+
+        /* Nút khám phá nhanh đồ vật trong lớp (nằm gọn dưới ảnh, không bao giờ đè lên ảnh) */
+        '<div class="sc-obj-bar" role="group" aria-label="Khám phá đồ vật trong lớp">' +
+          '<span class="sc-obj-lbl">👀 Khám phá lớp:</span>' +
+          cl.hotspots.map(function (h) {
+            return '<button type="button" class="sc-obj-btn" data-obj="' + h.key + '">' + h.ico + ' ' + esc(h.label) + '</button>';
+          }).join('') +
+        '</div>' +
 
         /* Giáo viên hướng dẫn nói ngắn gọn + loa đọc */
         '<div class="sc-teacher-bar" id="sc-tbar">' +
@@ -214,7 +239,7 @@
           '<button type="button" class="say" id="sc-tspeak" aria-label="Nghe giáo viên nói"></button>' +
         '</div>' +
 
-        /* Chọn 1 trong 2 hoạt động tiêu biểu của lớp */
+        /* Chọn 1 trong 2 hoạt động ngắn gọn, tương tác của lớp */
         '<div class="sc-act-tabs" role="tablist">' + cl.acts.map(function (a, i) {
           return '<button type="button" role="tab" class="sc-act-tab" data-a="' + a.id + '" aria-selected="' + (i === 0) + '">' + a.label + '</button>';
         }).join('') + '</div>' +
@@ -224,7 +249,7 @@
 
         /* Cầu nối rõ ràng sang Vùng khám phá tương ứng (không tạo huy hiệu ở trường) */
         '<div class="sc-zone-bridge">' +
-          '<div><b>🎯 Học xong rồi? Đi thực hành nhận huy hiệu!</b><br><span class="small muted">Hoàn thành thử thách ở <b>' + esc(cl.zoneName) + '</b> để nhận huy hiệu <b>' + esc(cl.badgeName) + '</b> vào Phiếu bé ngoan.</span></div>' +
+          '<div><b>🎯 Học xong kiến thức rồi? Khám phá vùng đất để nhận huy hiệu!</b><br><span class="small muted">Hoàn thành hoạt động chính ở <b>' + esc(cl.zoneName) + '</b> để nhận huy hiệu <b>' + esc(cl.badgeName) + '</b> vào Sổ Bé Ngoan.</span></div>' +
           '<div class="row">' +
             (cid === 'thien-nhien' || cid === 'khoa-hoc' ? '<a class="btn btn-sm btn-ghost" href="#tieng-anh">🍎 Tiếng Anh rau củ</a>' : '') +
             (cid === 'nghe-thuat' ? '<a class="btn btn-sm btn-ghost" href="#to-mau">🎨 Xưởng tô màu lớn</a>' : '') +
@@ -244,14 +269,16 @@
       if (V && V.say) V.say(tsay.textContent, this);
     });
 
-    /* Tương tác chạm vào đồ vật & giáo viên trong phòng học 3D */
-    bindSvgClicks($('#sc-room', view), {
-      _any: function (obj) {
+    /* Tương tác chạm nút khám phá đồ vật trong lớp */
+    $$('.sc-obj-btn', view).forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var obj = btn.getAttribute('data-obj');
         if (cl.objs[obj]) {
           S.play('pop');
+          $$('.sc-obj-btn', view).forEach(function (x) { x.classList.toggle('active', x === btn); });
           teacherSay(cl.objs[obj], true);
         }
-      }
+      });
     });
 
     var host = $('#sc-act-host', view);

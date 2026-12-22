@@ -67,7 +67,7 @@
     return {
       lessonsDone: lessonsDone, lessonsTotal: L.length, gamesDone: gamesDone, gamesTotal: games.length, needGames: needGames,
       chStars: chStars, chPlayed: !!ch, chPassed: chPassed, stars: stars, starsMax: (games.length + (z.challenge ? 1 : 0)) * 3,
-      pct: total ? Math.round(doneN / total * 100) : 0, badgeReady: gamesDone >= needGames && chPassed,
+      pct: total ? Math.round(doneN / total * 100) : 0, badgeReady: chPassed,
       badge: !!prog.badges[z.id], visited: !!prog.visited[z.id]
     };
   };
@@ -127,15 +127,34 @@
   };
   EC.addXP = function (n, why) { if (n > 0) { P.data.xp += n; P.save(); EC.pulsePill(); if (why) EC.toast('+' + n + ' XP · ' + why); } };
 
-  /* ================= THẺ VÙNG ĐẤT (trang chủ, bản đồ) ================= */
+  /* Ảnh 3D đặc trưng cho từng vùng khám phá */
+  var ZONE_IMG = {
+    'sac-mau': 'images/zone-sac-mau.jpg',
+    'phep-thuat': 'images/zone-phep-thuat.jpg',
+    'tai-che': 'images/zone-tai-che.jpg',
+    'hanh-tinh': 'images/zone-hanh-tinh.jpg'
+  };
+  EC.ZONE_IMG = ZONE_IMG;
+
+  /* ================= THẺ VÙNG ĐẤT (trang chủ, khám phá) ================= */
   EC.zoneCard = function (z) {
-    var s = EC.zoneStats(z), st = s.badge ? '✓ Hoàn thành' : s.pct > 0 ? 'Đang khám phá · ' + s.pct + '%' : 'Đã mở khóa';
-    return '<article class="zonecard c-' + z.color + (s.badge ? ' is-done' : '') + '">' +
-      '<div class="zc-top"><div class="zc-char">' + A.character(z.char, 'happy') + '</div>' +
-        '<div class="stack zc-head"><span class="chip zc-status">' + st + '</span><h3>' + esc(z.name) + '</h3><p class="zc-place">' + esc(z.place) + ' · ' + esc(z.charName) + '</p></div></div>' +
-      '<div class="meter" role="progressbar" aria-label="Tiến độ ' + esc(z.name) + '" aria-valuenow="' + s.pct + '" aria-valuemin="0" aria-valuemax="100"><span style="width:' + s.pct + '%"></span></div>' +
-      '<div class="zc-foot"><span class="zc-stars">' + A.star() + s.stars + '/' + s.starsMax + '</span>' + (s.badge ? '<span class="zc-medal" title="' + esc(z.badge.name) + '">' + A.medal(z.badge.icon, 'var(--t-' + z.color + ')', true) + '</span>' : '') +
-        '<a class="btn" href="#vung/' + z.id + '">Khám phá ngay</a></div>' +
+    var s = EC.zoneStats(z), st = s.badge ? '🏅 Đã nhận huy hiệu' : s.pct > 0 ? 'Đang khám phá · ' + s.pct + '%' : 'Sẵn sàng khám phá';
+    var img = ZONE_IMG[z.id];
+    return '<article class="zonecard zonecard-3d c-' + z.color + (s.badge ? ' is-done' : '') + '">' +
+      '<a class="zc-media" href="#vung/' + z.id + '" aria-label="Vào ' + esc(z.name) + '">' +
+        (img ? '<img src="' + img + '" alt="' + esc(z.name) + '" loading="lazy" decoding="async">' : A.zoneScene(z.id, Math.max(0.5, EC.zoneLevel ? EC.zoneLevel(z) : 0.75))) +
+        '<span class="zc-chip-float">' + st + '</span>' +
+        '<span class="zc-char-float">' + A.character(z.char, s.badge ? 'wow' : 'happy') + '</span>' +
+      '</a>' +
+      '<div class="zc-content">' +
+        '<div class="zc-head"><h3>' + esc(z.name) + '</h3><p class="zc-place">' + esc(z.short) + '</p></div>' +
+        '<div class="meter" role="progressbar" aria-label="Tiến độ ' + esc(z.name) + '" aria-valuenow="' + s.pct + '" aria-valuemin="0" aria-valuemax="100"><span style="width:' + s.pct + '%"></span></div>' +
+        '<div class="zc-foot">' +
+          '<span class="zc-stars">' + A.star() + s.stars + '/' + s.starsMax + '</span>' +
+          '<span class="zc-badge-lbl">' + (s.badge ? '✓ ' : '🏅 ') + esc(z.badge.name) + '</span>' +
+          '<a class="btn btn-sm" href="#vung/' + z.id + '">Vào vùng ➜</a>' +
+        '</div>' +
+      '</div>' +
       '</article>';
   };
 
@@ -183,29 +202,46 @@
   };
   EC.flash = function (el, cls) { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
 
-  /* ================= BẢN ĐỒ KHÁM PHÁ ================= */
+  /* ================= KHÁM PHÁ: TRƯỜNG HỌC + 4 VÙNG ĐẤT 3D ================= */
   EC.route('kham-pha', function (view) {
     var prog = P.data, T = EC.totals(), prof = EC.auth.profile(), lv = EC.levelOf(prog.xp), decos = {};
     EC.content().rewards.forEach(function (r) { if (r.kind === 'deco' && prog.rewards[r.id]) decos[r.id] = true; });
     var mz = EC.zones().map(function (z) {
       var s = EC.zoneStats(z);
-      return { id: z.id, name: z.name, href: '#vung/' + z.id, sub: s.badge ? 'Đã hoàn thành · ' + s.stars + '/' + s.starsMax + ' sao' : s.stars + '/' + s.starsMax + ' sao · ' + s.pct + '%', done: s.badge, fresh: !s.visited };
+      return { id: z.id, name: z.name, href: '#vung/' + z.id, sub: s.badge ? 'Đã nhận huy hiệu · ' + s.stars + '/' + s.starsMax + ' sao' : s.stars + '/' + s.starsMax + ' sao · ' + s.pct + '%', done: s.badge, fresh: !s.visited };
     });
-    view.innerHTML = '<section class="section-tight"><div class="wrap stack" style="gap:18px">' +
-      '<a class="back" href="#trang-chu">‹ Trang chủ</a>' +
-      EC.head({ title: 'Bé đến đâu?', sc: '--c-dau-biec' }) +
+    var schoolDone = ['nghe-thuat', 'khoa-hoc', 'moi-truong', 'thien-nhien'].filter(function (k) { return prog.done && prog.done['school-' + k]; }).length;
+    view.innerHTML = '<section class="section-tight"><div class="wrap stack" style="gap:20px">' +
+      EC.head({ title: '🗺️ Khám phá thế giới ECOCRAYON', sc: '--c-dau-biec', side: '<div class="row"><a class="btn btn-sm btn-ghost" href="#phim">🎬 Phim</a><a class="btn btn-sm btn-ghost" href="#bai-hoc">📖 Bài học</a><a class="btn btn-sm btn-ghost" href="#vuon-mau">🖍️ 7 bạn màu</a></div>' }) +
       '<div class="mapbar sheet">' + EC.avatarHTML(prof, 52) +
         '<div class="stack mapbar-name"><b>' + esc(prof.displayName) + '</b><span class="small muted">Cấp ' + (lv.idx + 1) + ' · ' + esc(lv.name) + '</span></div>' +
-        '<div class="mapstats"><span>' + A.star() + '<b>' + T.stars + '</b>/' + T.starsMax + ' sao</span><span><b>' + T.badges + '</b>/' + T.zones + ' huy hiệu</span><span><b>' + T.xp + '</b> XP</span></div>' +
-        (EC.auth.isGuest() ? '<a class="btn btn-sm" href="#dang-ky">Tạo hồ sơ</a>' : '<a class="btn btn-sm btn-ghost" href="#ho-chieu">🌸 Phiếu bé ngoan</a>') +
+        '<div class="mapstats"><span>' + A.star() + '<b>' + T.stars + '</b>/' + T.starsMax + ' sao</span><span>🏅 <b>' + T.badges + '</b>/4 huy hiệu</span><span>✨ <b>' + T.xp + '</b> XP</span></div>' +
+        '<a class="btn btn-sm btn-ghost" href="#so-be-ngoan">🌸 Sổ Bé Ngoan</a>' +
       '</div>' +
-      '<a class="school-banner" href="#truong-hoc"><span class="sb-ico">🏫</span><div class="sb-copy"><b>Trường Học ECOCRAYON</b><span>Trung tâm học tập 3D · Vào 4 lớp học trước khi khám phá!</span></div><span class="btn btn-sm">Vào trường ➜</span></a>' +
-      '<div class="mapwrap">' + A.worldMap({ zones: mz, decos: decos }) + '</div>' +
-      '<div class="zonecards">' + EC.zones().map(EC.zoneCard).join('') + '</div>' +
-      '<div class="row map-more"><a class="btn btn-ghost btn-sm" href="#tro-choi">🎮 Trò chơi</a><a class="btn btn-ghost btn-sm" href="#tieng-anh">🍎 Tiếng Anh rau củ</a><a class="btn btn-ghost btn-sm" href="#phim">🎬 Rạp phim nhỏ</a><a class="btn btn-ghost btn-sm" href="#to-mau">🎨 Tô màu</a></div>' +
+
+      /* Trung tâm học tập: Trường học ECOCRAYON (học trước khi vào 4 vùng) */
+      '<a class="school-hero-card" href="#truong-hoc">' +
+        '<div class="shc-art"><img src="images/school-exterior.jpg" alt="Trường Học ECOCRAYON 3D" loading="eager" decoding="async"></div>' +
+        '<div class="shc-copy">' +
+          '<span class="shc-tag">TRUNG TÂM HỌC TẬP · ĐÃ HỌC ' + schoolDone + '/4 LỚP</span>' +
+          '<h2 class="h2">🏫 Trường Học ECOCRAYON</h2>' +
+          '<p class="shc-desc">Tìm hiểu kiến thức nền tại 4 lớp học trước khi chinh phục 4 vùng đất!</p>' +
+          '<div class="shc-pills"><span>🎨 Nghệ thuật</span><span>🧪 Khoa học</span><span>♻️ Môi trường</span><span>🌱 Thiên nhiên</span></div>' +
+          '<span class="btn btn-sm">🚪 Vào trường học ➜</span>' +
+        '</div>' +
+      '</a>' +
+
+      /* 4 Vùng khám phá 3D đặc trưng */
+      '<div class="stack" style="gap:14px">' +
+        '<div class="sec-head" style="margin:0"><h2 class="h2"><span class="title-scribble" style="--sc:var(--c-la-dua)">4 Vùng Khám Phá</span></h2><span class="chip">🏅 Hoàn thành hoạt động chính để nhận huy hiệu</span></div>' +
+        '<div class="zonecards zonecards-3d">' + EC.zones().map(EC.zoneCard).join('') + '</div>' +
+      '</div>' +
+
+      /* Bản đồ tương tác mở rộng (gấp gọn để trang thoáng) */
+      '<details class="adult map-fold"><summary>🗺️ Xem bản đồ minh họa 4 vùng đất</summary><div class="mapwrap" style="margin-top:12px">' + A.worldMap({ zones: mz, decos: decos }) + '</div></details>' +
       '</div></section>';
     $$('.mz', view).forEach(function (a) { a.addEventListener('mouseenter', function () { S.play('pop'); }); });
-  }, 'Bản đồ khám phá');
+  }, 'Khám phá');
 
   /* ================= TRANG VÙNG ĐẤT ================= */
   function lessonThumb(l) {
@@ -242,53 +278,62 @@
       'hanh-tinh': { id: 'thien-nhien', label: '🌱 Học trước ở Lớp Thiên Nhiên' }
     };
     var cl = CLASS_LINK[z.id];
+    var zImg = ZONE_IMG[z.id];
     view.innerHTML =
-      '<div class="zband c-' + z.color + '"><div class="wrap zband-in">' +
-        '<div class="stack zband-copy"><a class="back" href="#kham-pha">‹ Bản đồ</a>' +
+      /* 1. BỐI CẢNH 3D ĐẶC TRƯNG & NHÂN VẬT DẪN ĐƯỜNG CỦA VÙNG */
+      '<div class="zband zband-3d c-' + z.color + '"><div class="wrap zband-in">' +
+        '<div class="stack zband-copy">' +
+          '<div class="row" style="gap:8px"><a class="back" href="#kham-pha">‹ 4 Vùng khám phá</a>' +
+            (cl ? '<a class="btn btn-sm btn-ghost" href="#truong-hoc/lop/' + cl.id + '">' + cl.label + '</a>' : '') +
+          '</div>' +
           '<h1 class="h1">' + esc(z.name) + '</h1>' +
-          '<div class="row zband-stats"><span class="chip">' + (s.badge ? '✓ Đã nhận huy hiệu' : s.pct + '% hoàn thành') + '</span><span class="chip">' + A.star() + s.stars + '/' + s.starsMax + ' sao</span></div>' +
+          '<p class="zband-short">' + esc(z.short) + '</p>' +
+          '<div class="row zband-stats"><span class="chip">' + (s.badge ? '🏅 Đã nhận huy hiệu' : s.pct + '% hoàn thành') + '</span><span class="chip">' + A.star() + s.stars + '/' + s.starsMax + ' sao</span></div>' +
           '<div class="meter" role="progressbar" aria-label="Tiến độ vùng đất" aria-valuenow="' + s.pct + '" aria-valuemin="0" aria-valuemax="100"><span style="width:' + s.pct + '%"></span></div>' +
-          (cl ? '<div class="row" style="margin-top:6px"><a class="btn btn-sm btn-ghost" href="#truong-hoc/lop/' + cl.id + '">' + cl.label + '</a></div>' : '') +
+          '<div class="zband-guide">' + EC.mascotLine(z.hello, 'happy', 'z-guide', z.char) + '</div>' +
         '</div>' +
-        '<div class="zband-guide">' + EC.mascotLine(z.hello, 'happy', 'z-guide', z.char) + '<p class="zchar-name"><b>' + esc(z.charName) + '</b></p></div>' +
+        '<div class="zband-scene">' +
+          (zImg ? '<img src="' + zImg + '" alt="Cảnh quan ' + esc(z.name) + '" loading="eager" decoding="async">' : A.zoneScene(z.id, 0.85)) +
+        '</div>' +
       '</div></div>' +
 
+      /* 2. BƯỚC 1: KHÁM PHÁ & TÌM HIỂU (PHIM NGẮN & BÀI HỌC TRƯỚC) */
+      '<section class="section-tight c-' + z.color + '"><div class="wrap stack" style="gap:16px">' +
+        EC.head({ title: '📖 Bước 1: Tìm hiểu &amp; Xem phim', sc: '--c', side: '<span class="score">' + s.lessonsDone + '/' + s.lessonsTotal + ' bài</span>' }) +
+        (EC.filmCard ? '<div class="zfilm-slot">' + EC.filmCard(z.id) + '</div>' : '') +
+        '<div class="lessoncards">' + (z.lessons || []).map(function (l, i) {
+          var seen = !!prog.lessons[l.id];
+          return '<a class="lessoncard' + (seen ? ' seen' : '') + '" href="#bai-hoc/' + l.id + '"><span class="lc-n">' + (i + 1) + '</span><span class="lc-art">' + lessonThumb(l) + '</span><b>' + esc(l.title) + '</b><span class="lc-seen' + (seen ? '' : ' new') + '">' + (seen ? '✓ Xong' : 'Xem bài') + '</span></a>';
+        }).join('') + '</div>' +
+      '</div></section>' +
+
+      /* 3. BƯỚC 2: HOẠT ĐỘNG THỰC HÀNH (TRÒ CHƠI CỦA VÙNG) */
       '<section class="section-tight c-' + z.color + '"><div class="wrap">' +
-        EC.head({ title: '🎮 Trò chơi thực hành', sc: '--c', side: '<span class="score">' + s.gamesDone + '/' + s.gamesTotal + ' trò</span>' }) +
-        '<div class="gamecards">' + games.map(function (g, i) {
+        EC.head({ title: '🎮 Bước 2: Trò chơi thực hành', sc: '--c', side: '<span class="score">' + s.gamesDone + '/' + s.gamesTotal + ' trò</span>' }) +
+        '<div class="gamecards">' + games.map(function (g) {
           var r = prog.games[g.id];
           return '<a class="gamecard c-' + z.color + '" href="#choi/' + g.id + '"><div class="gc-art">' + EC.pic(g.icon || 'b-quiz') + '</div><div style="min-width:0"><h3>' + esc(g.title) + '</h3><p>' + esc(g.desc) + '</p>' +
             '<div class="row gc-meta">' + EC.starsHTML(r ? r.stars : 0) + '</div></div></a>';
         }).join('') + '</div>' +
       '</div></section>' +
 
-      (ch ? '<section class="section-tight c-' + z.color + '"><div class="wrap"><div class="challenge sheet">' +
-        '<div class="ch-ico">' + A.thing('b-star') + '</div>' +
-        '<div class="stack ch-copy"><h2 class="h3">⭐ Thử thách: ' + esc(ch.title) + '</h2><p>' + esc(ch.desc) + '</p>' +
-          '<div class="row">' + EC.starsHTML(chr ? chr.stars : 0) + (chr ? (s.chPassed ? '<span class="chip chip-done">✓ Đã vượt qua</span>' : '<span class="chip">Cần ' + S2.badgeChallengeStars + ' sao</span>') : '') + '</div></div>' +
-        '<a class="btn btn-big" href="#choi/' + ch.id + '">' + (chr ? 'Chơi lại' : 'Thử thách ngay') + '</a>' +
-      '</div></div></section>' : '') +
-
-      '<section class="section-tight c-' + z.color + '"><div class="wrap stack" style="gap:16px">' +
-        EC.head({ title: '🎬 Phim & 📖 Bài học nhanh', sc: '--c', side: '<span class="score">' + s.lessonsDone + '/' + s.lessonsTotal + ' bài</span>' }) +
-        (EC.filmCard ? '<div class="zfilm-slot">' + EC.filmCard(z.id) + '</div>' : '') +
-        '<div class="lessoncards">' + (z.lessons || []).map(function (l, i) {
-          var seen = !!prog.lessons[l.id];
-          return '<a class="lessoncard' + (seen ? ' seen' : '') + '" href="#bai-hoc/' + l.id + '"><span class="lc-n">' + (i + 1) + '</span><span class="lc-art">' + lessonThumb(l) + '</span><b>' + esc(l.title) + '</b><span class="lc-seen' + (seen ? '' : ' new') + '">' + (seen ? '✓ Xong' : 'Học') + '</span></a>';
-        }).join('') + '</div>' +
-      '</div></section>' +
-
-      '<section class="section c-' + z.color + '"><div class="wrap"><div class="zreward sheet">' +
-        '<div class="zr-medal">' + A.medal(z.badge.icon, 'var(--t-' + z.color + ')', s.badge, 'Huy hiệu ' + z.badge.name + (s.badge ? ', đã nhận' : ', chưa mở khóa')) + '</div>' +
-        '<div class="stack" style="gap:8px;min-width:0"><h2 class="h3">🏅 Huy hiệu: ' + esc(z.badge.name) + '</h2>' +
-          '<ul class="checklist">' +
-            '<li class="' + (s.gamesDone >= s.needGames ? 'ok' : '') + '">Chơi xong ' + s.needGames + ' trò chơi (' + Math.min(s.gamesDone, s.needGames) + '/' + s.needGames + ')</li>' +
-            (ch ? '<li class="' + (s.chPassed ? 'ok' : '') + '">Đạt từ ' + S2.badgeChallengeStars + ' sao ở thử thách cuối</li>' : '') +
-          '</ul>' +
-          '<p class="small muted">Huy hiệu tự động lưu vào Sổ Phiếu Bé Ngoan!</p>' +
-          (s.badge ? '<a class="btn btn-sm btn-ghost" href="#ho-chieu" style="align-self:flex-start">🌸 Xem Phiếu bé ngoan</a>' : '') +
-        '</div></div>' +
-        (others.length ? '<nav class="row other-zones" aria-label="Vùng đất khác"><span class="small muted">Vùng khác:</span>' + others.map(function (o) { return '<a class="chip c-' + o.color + '" href="#vung/' + o.id + '">' + esc(o.name) + '</a>'; }).join('') + '</nav>' : '') +
+      /* 4. BƯỚC 3: HOẠT ĐỘNG CHÍNH & NHẬN HUY HIỆU SỔ BÉ NGOAN */
+      '<section class="section c-' + z.color + '"><div class="wrap stack" style="gap:18px">' +
+        EC.head({ title: '🏅 Bước 3: Hoạt động chính &amp; Huy hiệu', sc: '--c' }) +
+        (ch ? '<div class="challenge sheet">' +
+          '<div class="ch-ico">' + A.thing('b-star') + '</div>' +
+          '<div class="stack ch-copy"><h2 class="h3">⭐ ' + esc(ch.title) + '</h2><p>' + esc(ch.desc) + '</p>' +
+            '<div class="row">' + EC.starsHTML(chr ? chr.stars : 0) + (chr ? (s.chPassed ? '<span class="chip chip-done">✓ Đã hoàn thành</span>' : '<span class="chip">Đạt từ ' + S2.badgeChallengeStars + ' sao để nhận huy hiệu</span>') : '') + '</div></div>' +
+          '<a class="btn btn-big" href="#choi/' + ch.id + '">' + (chr ? 'Chơi lại' : 'Thực hiện ngay') + '</a>' +
+        '</div>' : '') +
+        '<div class="zreward sheet">' +
+          '<div class="zr-medal">' + A.medal(z.badge.icon, 'var(--t-' + z.color + ')', s.badge, 'Huy hiệu ' + z.badge.name + (s.badge ? ', đã nhận' : ', chưa mở khóa')) + '</div>' +
+          '<div class="stack" style="gap:8px;min-width:0"><h2 class="h3">🏅 Huy hiệu: ' + esc(z.badge.name) + '</h2>' +
+            '<p class="small">' + (s.badge ? '✓ Đã nhận và lưu vào Sổ Bé Ngoan của bé!' : 'Hoàn thành hoạt động chính đạt từ ' + S2.badgeChallengeStars + ' sao để nhận huy hiệu này vào Sổ Bé Ngoan.') + '</p>' +
+            (s.badge ? '<a class="btn btn-sm btn-ghost" href="#so-be-ngoan" style="align-self:flex-start">🌸 Mở Sổ Bé Ngoan</a>' : '') +
+          '</div>' +
+        '</div>' +
+        (others.length ? '<nav class="row other-zones" aria-label="Vùng đất khác"><span class="small muted">Khám phá vùng khác:</span>' + others.map(function (o) { return '<a class="chip c-' + o.color + '" href="#vung/' + o.id + '">' + esc(o.name) + '</a>'; }).join('') + '</nav>' : '') +
       '</div></section>';
     if (first) showUnlock(z);
     V.autoSay(z.hello);
@@ -446,7 +491,7 @@
       '<div class="row result-chips">' + (xp > 0 ? '<span class="chip chip-xp">+' + xp + ' XP</span>' : '') +
         (newBest ? '<span class="chip chip-best">Kỷ lục mới!</span>' : '') +
         (prevStars > stars ? '<span class="chip">Tốt nhất: ' + prevStars + ' sao</span>' : '') + '</div>' +
-      (EC.auth.isGuest() && Object.keys(prog.games).length >= 2 ? '<p><a class="btn btn-sm btn-ghost" href="#dang-ky">Lưu Phiếu bé ngoan</a></p>' : '') +
+      (EC.auth.isGuest() && Object.keys(prog.games).length >= 2 ? '<p><a class="btn btn-sm btn-ghost" href="#dang-ky">Lưu Sổ Bé Ngoan</a></p>' : '') +
       (opt.extraHTML || '') +
       '<table class="star-rule"><tr><td>' + EC.starsHTML(1) + '</td><td>dưới ' + S2.stars[0] + '%</td></tr><tr><td>' + EC.starsHTML(2) + '</td><td>từ ' + S2.stars[0] + '% đến dưới ' + S2.stars[1] + '%</td></tr><tr><td>' + EC.starsHTML(3) + '</td><td>từ ' + S2.stars[1] + '% trở lên</td></tr></table>' +
       '<div class="row result-actions"><button class="btn" type="button" id="r-again">Chơi lại</button>' +

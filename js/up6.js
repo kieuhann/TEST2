@@ -209,7 +209,7 @@
     color: { t: 'Bạn bút màu', s: [['🖼️', 'Xem tranh từng bước'], ['▶', 'Bấm Xem từng bước'], ['🧩', 'Bé tự xếp tranh']] },
     colors: { t: '7 bạn bút màu', s: [['👆', 'Chạm một bạn bút'], ['🖼️', 'Xem bút làm từ gì']] },
     studio: { t: 'Tô màu', s: [['🖼️', 'Chọn tranh'], ['🎨', 'Chọn màu'], ['👆', 'Chạm vào tranh để tô'], ['✨', 'Bí? Bấm Gợi ý']] },
-    passport: { t: 'Phiếu bé ngoan', s: [['🌸', 'Hoa bé ngoan & 4 huy hiệu'], ['⭐', 'Sao và điểm của bé']] },
+    passport: { t: 'Sổ Bé Ngoan', s: [['🌸', '4 huy hiệu của 4 vùng đất'], ['⭐', 'Sao thưởng & tiến trình của bé']] },
     school: { t: 'Trường học 3D', s: [['🚪', 'Chạm cửa để vào trường'], ['🏫', 'Chọn 1 trong 4 lớp học'], ['✨', 'Học xong đến vùng khám phá']] },
     english: { t: 'Tiếng Anh rau củ', s: [['🔊', 'Nghe đọc tiếng Anh'], ['🥕', 'Chạm đúng rau củ quả']] },
     films: { t: 'Rạp phim nhỏ', s: [['▶', 'Bấm xem phim'], ['🤔', 'Chọn cách làm đúng']] },
@@ -505,15 +505,14 @@
   }
 
   /* =====================================================================
-     6. MENU GỌN, ÍT CHỮ
+     6. MENU GỌN 5 MỤC CHÍNH
      ===================================================================== */
   var NAV = [
-    ['#trang-chu', 'home', '🏠', 'Nhà'],
-    ['#truong-hoc', 'truonghoc', '🏫', 'Trường học'],
-    ['#kham-pha', 'khampha', '🗺️', '4 Vùng'],
+    ['#trang-chu', 'home', '🏠', 'Trang chủ'],
+    ['#kham-pha', 'khampha', '🗺️', 'Khám phá'],
     ['#tro-choi', 'choi', '🎮', 'Trò chơi'],
-    ['#tieng-anh', 'tienganh', '🍎', 'Tiếng Anh'],
-    ['#ho-chieu', 'hochieu', '🌸', 'Phiếu bé ngoan']
+    ['#so-be-ngoan', 'sobe', '🌸', 'Sổ Bé Ngoan'],
+    ['#phu-huynh', 'phuhuynh', '👪', 'Góc phụ huynh']
   ];
   function simplifyChrome() {
     var nav = $('.mainnav');
@@ -521,40 +520,45 @@
     var dr = $('.drawer-panel');
     if (dr) {
       var acc = $('#drawer-account', dr);
-      var kids = [
-        ['#trang-chu', '🏠', 'Nhà'],
-        ['#truong-hoc', '🏫', 'Trường học 3D'],
-        ['#kham-pha', '🗺️', '4 Vùng khám phá'],
+      var main = [
+        ['#trang-chu', '🏠', 'Trang chủ'],
+        ['#kham-pha', '🗺️', 'Khám phá'],
         ['#tro-choi', '🎮', 'Trò chơi'],
-        ['#tieng-anh', '🍎', 'Tiếng Anh rau củ'],
-        ['#phim', '🎬', 'Rạp phim nhỏ'],
-        ['#to-mau', '🎨', 'Tô màu'],
-        ['#trien-lam', '🖼️', 'Triển lãm'],
-        ['#vuon-mau', '🖍️', '7 bạn bút'],
-        ['#ho-chieu', '🌸', 'Phiếu bé ngoan']
+        ['#so-be-ngoan', '🌸', 'Sổ Bé Ngoan'],
+        ['#truong-hoc', '🏫', 'Trường học'],
+        ['#phu-huynh', '👪', 'Góc phụ huynh']
       ];
-      var big = ['#ve-ecocrayon', 'Giới thiệu ECOCRAYON'], adults = [['#phu-huynh', 'Phụ huynh & giáo viên'], ['#huong-dan', 'Hướng dẫn đầy đủ'], ['#ho-so', 'Âm thanh và giọng đọc', 1], ['#bo-suu-tap', 'Bộ sưu tập'], ['#thu-thach', 'Thử thách xanh ở nhà'], ['#tai-che', 'Góc tái chế'], big, ['#ma-qr', 'In mã QR'], ['#thu-am', 'Thu giọng đọc'], ['#quan-tri', 'Quản trị']];
-      dr.innerHTML = '<div class="d6-grid">' + kids.map(function (k) { return '<a class="d6-tile" href="' + k[0] + '"><span>' + k[1] + '</span>' + k[2] + '</a>'; }).join('') + '</div>' +
-        '<details class="d6-adult"><summary>👪 Dành cho người lớn</summary>' + adults.map(function (a) { return '<a href="' + a[0] + '"' + (a[2] ? ' data-sound' : '') + '>' + esc(a[1]) + '</a>'; }).join('') + '</details>';
+      var more = [
+        ['#tieng-anh', '🍎 Tiếng Anh rau củ'],
+        ['#to-mau', '🎨 Xưởng tô màu'],
+        ['#phim', '🎬 Phim hoạt hình'],
+        ['#bai-hoc', '📖 Bài học'],
+        ['#trien-lam', '🖼️ Triển lãm của bé'],
+        ['#vuon-mau', '🖍️ 7 bạn bút màu'],
+        ['#bo-suu-tap', '🎁 Bộ sưu tập'],
+        ['#huong-dan', '📘 Hướng dẫn sử dụng'],
+        ['#ho-so', '🔊 Âm thanh và giọng đọc', 1],
+        ['#ve-ecocrayon', '🌿 Về ECOCRAYON'],
+        ['#ma-qr', '📱 In mã QR'],
+        ['#quan-tri', '⚙️ Quản trị']
+      ];
+      dr.innerHTML = '<div class="d6-grid">' + main.map(function (k) { return '<a class="d6-tile" href="' + k[0] + '"><span>' + k[1] + '</span>' + k[2] + '</a>'; }).join('') + '</div>' +
+        '<details class="d6-adult"><summary>✨ Lối tắt &amp; Tiện ích khác</summary>' + more.map(function (a) { return '<a href="' + a[0] + '"' + (a[2] ? ' data-sound' : '') + '>' + esc(a[1]) + '</a>'; }).join('') + '</details>';
       if (acc) dr.appendChild(acc);
     }
-    var tb = $('.tabbar a[data-nav="khampha"] .tb-lbl'); if (tb) tb.textContent = '4 Vùng';
-    var tbh = $('.tabbar a[data-nav="home"] .tb-lbl'); if (tbh) tbh.textContent = 'Nhà';
-    var tbp = $('.tabbar a[data-nav="hochieu"] .tb-lbl'); if (tbp) tbp.textContent = 'Bé ngoan';
     var foot = $('.foot-in');
-    if (foot) foot.innerHTML = '<p class="f6">🖍️ <b>ECOCRAYON</b> · Tô màu thiên nhiên · <a href="#phu-huynh">Người lớn</a> · <a href="#huong-dan">Hướng dẫn</a> · <a href="#bao-mat">Bảo mật</a></p><p class="f6 small">Bút sáp để vẽ, không ăn được. Dữ liệu của bé chỉ lưu trên máy này.</p>';
+    if (foot) foot.innerHTML = '<p class="f6">🖍️ <b>ECOCRAYON</b> · Tô màu thiên nhiên · <a href="#phu-huynh">Góc phụ huynh</a> · <a href="#huong-dan">Hướng dẫn</a> · <a href="#bao-mat">Bảo mật</a></p><p class="f6 small">Bút sáp để vẽ, không ăn được. Dữ liệu của bé chỉ lưu trên máy này.</p>';
   }
   function markNav() {
     var r = route(), head = r.split('/')[0];
-    $$('.mainnav a').forEach(function (a) {
-      var n = a.getAttribute('data-nav'), on =
-        n === 'truonghoc' ? head === 'truong-hoc' :
-        n === 'tienganh' ? head === 'tieng-anh' :
-        n === 'choi' ? (head === 'choi' || head === 'tro-choi' || head === 'to-mau') :
-        n === 'khampha' ? (['kham-pha', 'vung', 'vuon-mau', 'bai-hoc', 'phim'].indexOf(head) >= 0 || /^mau-/.test(r)) :
-        n === 'home' ? r === 'trang-chu' :
-        n === 'hochieu' ? ['ho-chieu', 'phieu-be-ngoan', 'so-be-ngoan', 'bo-suu-tap', 'trien-lam'].indexOf(head) >= 0 : false;
-      a.classList.toggle('on', on);
+    var grp =
+      r === 'trang-chu' ? 'home' :
+      (['kham-pha', 'vung', 'truong-hoc', 'vuon-mau', 'bai-hoc', 'phim'].indexOf(head) >= 0 || /^mau-/.test(r)) ? 'khampha' :
+      ['choi', 'tro-choi', 'tieng-anh', 'to-mau', 'ghep-cap', 'phan-loai', 'do-vui', 'pha-mau', 'thu-thach', 'tai-che'].indexOf(head) >= 0 ? 'choi' :
+      ['so-be-ngoan', 'ho-chieu', 'phieu-be-ngoan', 'so-cua-be', 'bo-suu-tap', 'trien-lam', 'ho-so'].indexOf(head) >= 0 ? 'sobe' :
+      ['phu-huynh', 'huong-dan', 've-ecocrayon', 'ma-qr', 'bao-mat', 'dieu-khoan', 'quan-tri', 'thu-am'].indexOf(head) >= 0 ? 'phuhuynh' : '';
+    $$('.mainnav a, .tabbar a').forEach(function (a) {
+      a.classList.toggle('on', a.getAttribute('data-nav') === grp);
     });
   }
   window.addEventListener('hashchange', function () { setTimeout(markNav, 0); });

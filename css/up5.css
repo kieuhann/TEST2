@@ -17,10 +17,8 @@ body { background: transparent !important; } html { background: #E7F6FF; }
 .btn:hover { transform: translateY(-3px) scale(1.03); } .btn:active { transform: translateY(3px) scale(.97); }
 .btn.qopt, .btn.optbtn { border-radius: 22px !important; }
 
-/* bản đồ: không lặp danh sách vùng đất (máy tính xem bản đồ, điện thoại xem thẻ lớn) */
-@media (min-width: 900px) { [data-page=kham-pha] .zonecards { display: none; } }
-@media (max-width: 899px) { [data-page=kham-pha] .mapwrap { display: none; } }
-[data-page=kham-pha] .zonecard .small, [data-page=kham-pha] .zonecard .chip { display: none; }
+/* bản đồ & 4 vùng: luôn hiện 4 thẻ cảnh quan 3D rõ đẹp trên mọi màn hình */
+[data-page=kham-pha] .zonecard .small { display: none; }
 
 /* thẻ nổi */
 .gamecard, .zonecard, .lessoncard, .wcell { border-radius: 28px !important; transition: transform .18s cubic-bezier(.3,1.8,.5,1); }
@@ -106,8 +104,7 @@ body { background: transparent !important; } html { background: #E7F6FF; }
 .voicepick { display: flex; flex-direction: column; gap: 8px; } .voicepick select { width: 100%; font-size: 17px; padding: 6px; }
 
 @media (prefers-reduced-motion: reduce) { .cloud, .balloon, .actor, .playdot, .bigplay, .poster-ch, .door span, .lz-head svg, .choice > svg { animation: none !important; } .balloon { display: none; } }
-/* thêm mục "Bài học" vào menu: thu gọn trên màn hình vừa để không tràn */
+/* thanh menu 5 mục: luôn hiển thị đầy đủ trên màn hình vừa */
 @media (min-width: 900px) and (max-width: 1319px) {
-  .mainnav { gap: 2px !important; } .mainnav a { padding-left: 8px !important; padding-right: 8px !important; font-size: 15px !important; white-space: nowrap; }
-  .mainnav a[data-nav=gioithieu], .mainnav a[data-nav=huongdan] { display: none !important; }
+  .mainnav { gap: 4px !important; } .mainnav a { padding-left: 10px !important; padding-right: 10px !important; font-size: 16px !important; white-space: nowrap; }
 }

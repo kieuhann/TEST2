@@ -76,7 +76,7 @@
       '<h1 class="h2">Tạo hồ sơ nhà khám phá</h1>' +
       EC.mascotLine('Ba mẹ hoặc thầy cô giúp bé điền nhé. Chỉ cần vài thông tin thôi!', 'happy', 'reg-m') +
       '<form class="form stack" id="reg" novalidate>' +
-        field('Tên hiển thị *', '<input id="r-display" maxlength="30" autocomplete="nickname">', 'Biệt danh hiện trong phiếu bé ngoan. Không cần dùng tên thật.') +
+        field('Tên hiển thị *', '<input id="r-display" maxlength="30" autocomplete="nickname">', 'Biệt danh hiện trong Sổ Bé Ngoan. Không cần dùng tên thật.') +
         field('Tên của bé (không bắt buộc)', '<input id="r-name" maxlength="40" autocomplete="off">', 'Chỉ in trên chứng nhận. Có thể để trống.') +
         field('Nhóm tuổi (không bắt buộc)', '<select id="r-age"><option value="">Không chọn</option>' + EC.AGE_GROUPS.map(function (a) { return '<option>' + esc(a) + '</option>'; }).join('') + '</select>') +
         '<div class="field"><span class="f-lbl">Ảnh đại diện</span>' + avatarPicker('r-av', 'besap', EC.AVATARS) + '</div>' +
@@ -102,12 +102,12 @@
         remember: $('#r-remember').checked, consent: $('#r-consent').checked, takeGuest: g ? g.checked : false
       });
       if (r.err) { $('#r-msg').textContent = r.err; S.play('bad'); var f = $('#' + IDS[r.field]); if (f) f.focus(); return; }
-      S.play('win'); EC.confetti(); EC.toast('Chào mừng ' + EC.auth.profile().displayName + '! Phiếu bé ngoan đã sẵn sàng.');
-      EC.checkUnlocks(); EC.go('ho-chieu');
+      S.play('win'); EC.confetti(); EC.toast('Chào mừng ' + EC.auth.profile().displayName + '! Sổ Bé Ngoan đã sẵn sàng.');
+      EC.checkUnlocks(); EC.go('so-be-ngoan');
     });
   }, 'Tạo hồ sơ');
 
-  /* ================= PHIẾU BÉ NGOAN (SỔ BÉ NGOAN) ================= */
+  /* ================= SỔ BÉ NGOAN (ĐÚNG 4 HUY HIỆU TƯƠNG ỨNG 4 VÙNG) ================= */
   function goodKidFlower(got) {
     return '<svg class="pbn-flower' + (got ? ' lit' : '') + '" viewBox="0 0 80 80" aria-hidden="true">' +
       [0, 72, 144, 216, 288].map(function (a) {
@@ -118,33 +118,34 @@
       '</svg>';
   }
   EC.goodKidFlower = goodKidFlower;
-  EC.route('ho-chieu', function (view) {
-    var prof = EC.auth.profile(), prog = P.data, T = EC.totals(), lv = EC.levelOf(prog.xp), zs = EC.zones(), st = P.stage();
+  function renderGoodKidBook(view) {
+    var prof = EC.auth.profile(), prog = P.data, T = EC.totals(), lv = EC.levelOf(prog.xp), zs = EC.zones().slice(0, 4), st = P.stage();
     var theme = prof.theme && prog.rewards[prof.theme] ? prof.theme : 'kraft';
     view.innerHTML = '<section class="section"><div class="wrap stack" style="gap:20px">' +
-      (EC.auth.isGuest() ? '<div class="note pp-guestnote">Bé đang chơi thử · <a href="#dang-ky">Tạo hồ sơ</a> để giữ Phiếu bé ngoan nhé!</div>' : '') +
-      EC.head({ title: '🌸 Phiếu Bé Ngoan', sc: '--c-den', side: '<div class="row"><a class="btn btn-sm" href="#trien-lam">🖼️ Triển lãm</a><a class="btn btn-sm btn-ghost" href="#bo-suu-tap">🎁 Bộ sưu tập</a><a class="btn btn-sm btn-ghost" href="#ho-so">Hồ sơ</a></div>' }) +
+      (EC.auth.isGuest() ? '<div class="note pp-guestnote">Bé đang chơi thử · <a href="#dang-ky">Tạo hồ sơ</a> để giữ Sổ Bé Ngoan nhé!</div>' : '') +
+      EC.head({ title: '🌸 Sổ Bé Ngoan', sc: '--c-den', side: '<div class="row"><a class="btn btn-sm" href="#trien-lam">🖼️ Triển lãm của bé</a><a class="btn btn-sm btn-ghost" href="#bo-suu-tap">🎁 Bộ sưu tập</a><a class="btn btn-sm btn-ghost" href="#ho-so">Hồ sơ</a></div>' }) +
       '<div class="passport pbn-book pp-' + esc(theme) + '">' +
         '<div class="pp-cover pbn-cover">' +
           '<div class="pbn-flowers" aria-label="' + T.badges + ' trên ' + zs.length + ' hoa bé ngoan">' + zs.map(function (z) { return goodKidFlower(!!prog.badges[z.id]); }).join('') + '</div>' +
-          '<p class="pp-brand">SỔ PHIẾU BÉ NGOAN</p>' + EC.avatarHTML(prof, 118) +
+          '<p class="pp-brand">SỔ BÉ NGOAN ECOCRAYON</p>' + EC.avatarHTML(prof, 118) +
           '<h2 class="h2">' + esc(prof.displayName) + '</h2>' +
           '<p class="pp-level">Cấp ' + (lv.idx + 1) + ' · ' + esc(lv.name) + '</p>' +
           '<div class="meter xp" role="progressbar" aria-label="Điểm kinh nghiệm" aria-valuenow="' + lv.pct + '" aria-valuemin="0" aria-valuemax="100"><span style="width:' + lv.pct + '%"></span></div>' +
           (prog.title ? '<p class="pp-title-tag">🌸 BÉ NGOAN ECOCRAYON 🌸</p>' : '') +
         '</div>' +
         '<div class="pp-stats">' +
-          '<div><b>' + T.badges + '<small>/' + T.zones + '</small></b><span>🏅 Huy hiệu</span></div>' +
+          '<div><b>' + T.badges + '<small>/4</small></b><span>🏅 Huy hiệu</span></div>' +
           '<div><b>' + T.stars + '<small>/' + T.starsMax + '</small></b><span>⭐ Sao thưởng</span></div>' +
           '<div><b>' + prog.xp + '</b><span>✨ Điểm XP</span></div>' +
           '<div><b>' + T.games + '<small>/' + T.gamesTotal + '</small></b><span>🎮 Trò chơi</span></div>' +
         '</div>' +
-        '<div class="pp-page"><h3 class="h3">🏅 4 Huy hiệu của bé</h3><div class="pp-badges">' + zs.map(function (z) {
-          var got = prog.badges[z.id];
-          return '<a class="pp-badge' + (got ? ' got' : '') + '" href="#vung/' + z.id + '">' + A.medal(z.badge.icon, 'var(--t-' + z.color + ')', !!got) +
-            '<b>' + esc(z.badge.name) + '</b><span>' + (got ? '✓ ' + EC.fmtDate(got) : esc(z.name)) + '</span></a>';
-        }).join('') + '</div></div>' +
-        '<div class="pp-page"><h3 class="h3">🗺️ Tiến độ 4 vùng đất</h3>' +
+        '<div class="pp-page"><h3 class="h3">🏅 4 Huy hiệu của bé</h3>' +
+          '<div class="pp-badges">' + zs.map(function (z) {
+            var got = prog.badges[z.id];
+            return '<a class="pp-badge' + (got ? ' got' : '') + '" href="#vung/' + z.id + '">' + A.medal(z.badge.icon, 'var(--t-' + z.color + ')', !!got) +
+              '<b>' + esc(z.badge.name) + '</b><span>' + (got ? '✓ ' + EC.fmtDate(got) : 'Vào ' + esc(z.name)) + '</span></a>';
+          }).join('') + '</div></div>' +
+        '<div class="pp-page"><h3 class="h3">🗺️ Tiến độ 4 vùng khám phá</h3>' +
           '<div class="pp-zones">' + zs.map(function (z) {
             var s = EC.zoneStats(z);
             return '<a class="pp-zone c-' + z.color + '" href="#vung/' + z.id + '"><span class="pz-name">' + esc(z.name) + '</span><div class="meter"><span style="width:' + s.pct + '%"></span></div><span class="pz-pct">' + s.pct + '%</span></a>';
@@ -152,14 +153,16 @@
         '<div class="pp-page pp-tree">' + A.tree(st) + '<div class="stack" style="gap:6px"><h3 class="h3">🌱 Cây của bé</h3><p class="big-stat">' + esc(EC.TREE[st].name) + '</p><p class="muted">' + esc(EC.TREE[st].say) + '</p></div></div>' +
         '<div class="pp-page pp-final' + (prog.title ? ' got' : '') + '"><h3 class="h2">🏆 NHÀ KHÁM PHÁ ECOCRAYON</h3>' +
           (prog.title
-            ? '<p>Chúc mừng bé nhận đủ ' + zs.length + ' huy hiệu!</p><div class="row"><button class="btn c-nghe" type="button" id="cert-dl">Tải giấy khen</button><button class="btn btn-ghost" type="button" id="cert-print">In giấy khen</button></div>'
-            : '<p>Hoàn thành 4 vùng đất để nhận đủ 4 huy hiệu & giấy khen!</p>') +
+            ? '<p>Chúc mừng bé nhận đủ 4 huy hiệu trong Sổ Bé Ngoan!</p><div class="row"><button class="btn c-nghe" type="button" id="cert-dl">Tải giấy khen</button><button class="btn btn-ghost" type="button" id="cert-print">In giấy khen</button></div>'
+            : '<p>Hoàn thành hoạt động chính ở 4 vùng khám phá để nhận đủ 4 huy hiệu &amp; giấy khen!</p>') +
         '</div>' +
       '</div>' +
       '</div></section>';
-    if (prog.title) { EC.certificate(certName()).then(function (c) { var b = $('#cert-dl'); if (!b) return; var i = new Image(); i.className = 'cert-preview'; i.alt = 'Xem trước giấy chứng nhận'; i.src = c.toDataURL('image/jpeg', 0.85); b.parentNode.parentNode.insertBefore(i, b.parentNode); }); }
+    if (prog.title) { EC.certificate(certName()).then(function (c) { var b = $('#cert-dl'); if (!b) return; var i = new Image(); i.className = 'cert-preview'; i.alt = 'Xem trước giấy khen'; i.src = c.toDataURL('image/jpeg', 0.85); b.parentNode.parentNode.insertBefore(i, b.parentNode); }); }
     if (prog.title) { $('#cert-dl').addEventListener('click', downloadCert); $('#cert-print').addEventListener('click', printCert); }
-  }, 'Phiếu bé ngoan');
+  }
+  EC.route('so-be-ngoan', renderGoodKidBook, 'Sổ Bé Ngoan');
+  EC.route('ho-chieu', renderGoodKidBook, 'Sổ Bé Ngoan');
 
   /* ---------- Chứng nhận NHÀ KHÁM PHÁ ECOCRAYON ---------- */
   function certName() { var p = EC.auth.profile(); return p.playerName || p.displayName || ''; }
@@ -182,7 +185,7 @@
       var chars = ownedChars(prog), frames = EC.content().rewards.filter(function (r) { return r.kind === 'frame'; }), themes = EC.content().rewards.filter(function (r) { return r.kind === 'theme'; });
       var lockedChars = EC.content().rewards.filter(function (r) { return r.kind === 'char' && !prog.rewards[r.id]; }).map(function (r) { return { id: r.art, name: r.name.replace(/^Nhân vật /, ''), how: EC.ruleText(r.rule) }; });
       view.innerHTML = '<section class="section"><div class="wrap stack" style="gap:20px">' +
-        EC.head({ title: 'Hồ sơ của ' + esc(prof.displayName), sc: '--c-ca-rot', side: '<div class="row"><a class="btn btn-sm" href="#ho-chieu">🌸 Phiếu bé ngoan</a><button class="btn btn-sm btn-ghost" type="button" data-logout>Đăng xuất</button></div>' }) +
+        EC.head({ title: 'Hồ sơ của ' + esc(prof.displayName), sc: '--c-ca-rot', side: '<div class="row"><a class="btn btn-sm" href="#so-be-ngoan">🌸 Sổ Bé Ngoan</a><button class="btn btn-sm btn-ghost" type="button" data-logout>Đăng xuất</button></div>' }) +
         '<div class="profile-grid">' +
           '<div class="sheet stack prof-card">' + EC.avatarHTML(prof, 110) +
             '<h2 class="h3">' + esc(prof.displayName) + '</h2>' +
@@ -207,7 +210,7 @@
           '<div class="field"><span class="f-lbl">Ảnh đại diện</span>' + avatarPicker('p-av', prof.avatar || 'besap', EC.AVATARS.concat(chars), lockedChars) + '</div>' +
           '<div class="field"><span class="f-lbl">Khung ảnh</span><div class="avpick" id="p-frame" role="radiogroup" aria-label="Khung ảnh"><button type="button" role="radio" class="avopt" data-v="" aria-checked="' + !prof.frame + '">' + EC.avatarHTML({ avatar: prof.avatar }, 56) + '<span>Không khung</span></button>' +
             frames.map(function (r) { var ok = !!prog.rewards[r.id]; return ok ? '<button type="button" role="radio" class="avopt" data-v="' + r.id + '" aria-checked="' + (prof.frame === r.id) + '">' + EC.avatarHTML({ avatar: prof.avatar, frame: r.id }, 56) + '<span>' + esc(r.name) + '</span></button>' : '<span class="avopt locked" title="' + esc(EC.ruleText(r.rule)) + '">' + EC.avatarHTML({ avatar: prof.avatar, frame: r.id }, 56) + '<span>' + esc(r.name) + '</span></span>'; }).join('') + '</div></div>' +
-          '<div class="field"><span class="f-lbl">Trang trí phiếu bé ngoan</span><div class="avpick" id="p-theme" role="radiogroup" aria-label="Trang trí phiếu bé ngoan"><button type="button" role="radio" class="avopt" data-v="" aria-checked="' + !prof.theme + '"><span class="rw-art rw-theme pp-kraft">' + A.thing('i-passport') + '</span><span>Giấy kraft</span></button>' +
+          '<div class="field"><span class="f-lbl">Trang trí Sổ Bé Ngoan</span><div class="avpick" id="p-theme" role="radiogroup" aria-label="Trang trí Sổ Bé Ngoan"><button type="button" role="radio" class="avopt" data-v="" aria-checked="' + !prof.theme + '"><span class="rw-art rw-theme pp-kraft">' + A.thing('i-passport') + '</span><span>Giấy kraft</span></button>' +
             themes.map(function (r) { var ok = !!prog.rewards[r.id]; return ok ? '<button type="button" role="radio" class="avopt" data-v="' + r.id + '" aria-checked="' + (prof.theme === r.id) + '">' + EC.rewardArt(r) + '<span>' + esc(r.name) + '</span></button>' : '<span class="avopt locked" title="' + esc(EC.ruleText(r.rule)) + '">' + EC.rewardArt(r) + '<span>' + esc(r.name) + '</span></span>'; }).join('') + '</div></div>' +
           '<p class="small muted">Nhân vật, khung ảnh và trang trí mới mở khóa khi bé chơi. Rê chuột vào món bị khóa để xem cách mở.</p>' +
           '<p class="form-msg" id="p-msg" role="alert"></p><div class="row"><button class="btn" type="submit">Lưu</button><button class="btn btn-ghost" type="button" id="p-cancel">Hủy</button></div></form>' : '') +
@@ -327,7 +330,7 @@
           }).join('') + '</div>';
       },
       'vat-pham': function (box) {
-        var KIND = { char: 'Nhân vật hoạt hình', frame: 'Khung ảnh đại diện', theme: 'Trang trí phiếu bé ngoan', deco: 'Trang trí bản đồ thế giới ECOCRAYON' };
+        var KIND = { char: 'Nhân vật hoạt hình', frame: 'Khung ảnh đại diện', theme: 'Trang trí Sổ Bé Ngoan', deco: 'Trang trí bản đồ thế giới ECOCRAYON' };
         box.innerHTML = Object.keys(KIND).map(function (k) {
           var list = C.rewards.filter(function (r) { return r.kind === k; }); if (!list.length) return '';
           return '<h2 class="h3" style="margin:18px 0 10px">' + KIND[k] + '</h2><div class="itemgrid">' + list.map(function (r) {

@@ -296,7 +296,7 @@
   function queueAward(x) { awardQ.push(x); if (!showing) setTimeout(nextAward, 350); showing = true; }
   EC.queueAward = queueAward;
   function okBtn(label, href) {
-    return '<div class="row">' + (href ? '<a class="btn btn-ghost" href="' + href + '" data-close>Xem phiếu bé ngoan</a>' : '') + '<button class="btn" type="button" data-close>' + label + '</button></div>';
+    return '<div class="row">' + (href ? '<a class="btn btn-ghost" href="' + href + '" data-close>Xem Sổ Bé Ngoan</a>' : '') + '<button class="btn" type="button" data-close>' + label + '</button></div>';
   }
   function nextAward() {
     var x = awardQ.shift(); if (!x) { showing = false; return; }
@@ -314,7 +314,7 @@
       var z = EC.zoneById(x.badge);
       if (!z) { nextAward(); return; }
       html = '<div class="award-medal">' + A.medal(z.badge.icon, 'var(--t-' + z.color + ')', true) + '</div><h2 id="modal-title">Huy hiệu mới!</h2><p class="award-name">' + esc(z.badge.name) + '</p>' +
-        '<p class="small muted">Bé đã hoàn thành ' + esc(z.name) + '.</p>' + okBtn('Tuyệt quá!', '#ho-chieu');
+        '<p class="small muted">Đã lưu vào Sổ Bé Ngoan của bé.</p>' + okBtn('Tuyệt quá!', '#so-be-ngoan');
       say = 'Chúc mừng! Bé nhận huy hiệu ' + z.badge.name;
     } else if (x.level != null) {
       var L = EC.content().levels[x.level] || { name: '' };
@@ -328,7 +328,7 @@
       say = 'Bé mở khóa ' + list.length + ' vật phẩm mới';
     } else if (x.title) {
       html = '<div class="award-medal">' + A.medal('i-passport', '#FFFDF7', true) + '</div><p class="eyebrow">Danh hiệu cuối cùng</p><h2 id="modal-title">NHÀ KHÁM PHÁ ECOCRAYON</h2>' +
-        '<p>Bé đã hoàn thành cả 4 vùng đất!</p><div class="row"><a class="btn c-nghe" href="#ho-chieu" data-close>Xem chứng nhận</a></div>';
+        '<p>Bé đã hoàn thành cả 4 vùng đất!</p><div class="row"><a class="btn c-nghe" href="#so-be-ngoan" data-close>Mở Sổ Bé Ngoan</a></div>';
       say = 'Chúc mừng Nhà khám phá ECOCRAYON!';
     }
     if (say) V.autoSay(say);
@@ -371,20 +371,13 @@
   var NAVGROUP = function (r) {
     var head = r.split('/')[0];
     if (r === 'trang-chu') return 'home';
-    if (head === 'truong-hoc') return 'truonghoc';
-    if (r === 've-ecocrayon') return 'gioithieu';
-    if (head === 'bai-hoc' || head === 'phim') return 'baihoc';
-    if (['kham-pha', 'vung', 'choi', 'tro-choi', 'tieng-anh', 'ghep-cap', 'phan-loai', 'do-vui', 'pha-mau', 'to-mau', 'thu-thach', 'tai-che', 'vuon-mau'].indexOf(head) >= 0 || r.indexOf('mau-') === 0) return 'khampha';
-    if (r === 'huong-dan' || r === 'phu-huynh') return 'huongdan';
-    if (['ho-chieu', 'phieu-be-ngoan', 'so-be-ngoan', 'so-cua-be', 'bo-suu-tap', 'trien-lam'].indexOf(head) >= 0) return 'hochieu';
-    if (['dang-nhap', 'dang-ky', 'ho-so'].indexOf(head) >= 0) return 'taikhoan';
+    if (['kham-pha', 'vung', 'truong-hoc', 'vuon-mau', 'bai-hoc', 'phim'].indexOf(head) >= 0 || r.indexOf('mau-') === 0) return 'khampha';
+    if (['choi', 'tro-choi', 'tieng-anh', 'ghep-cap', 'phan-loai', 'do-vui', 'pha-mau', 'to-mau', 'thu-thach', 'tai-che'].indexOf(head) >= 0) return 'choi';
+    if (['so-be-ngoan', 'ho-chieu', 'phieu-be-ngoan', 'so-cua-be', 'bo-suu-tap', 'trien-lam', 'ho-so', 'dang-nhap', 'dang-ky'].indexOf(head) >= 0) return 'sobe';
+    if (['phu-huynh', 'huong-dan', 've-ecocrayon', 'ma-qr', 'bao-mat', 'dieu-khoan', 'quan-tri', 'thu-am'].indexOf(head) >= 0) return 'phuhuynh';
     return '';
   };
-  var TABGROUP = function (r) {
-    var g = NAVGROUP(r), head = r.split('/')[0];
-    if (['choi', 'tro-choi', 'ghep-cap', 'phan-loai', 'do-vui', 'pha-mau', 'to-mau'].indexOf(head) >= 0) return 'choi';
-    return g;
-  };
+  var TABGROUP = function (r) { return NAVGROUP(r); };
   function resolve(name) {
     if (ROUTES[name]) return { r: ROUTES[name], arg: null };
     var k = name.indexOf('/');
@@ -478,7 +471,7 @@
     if (!EC.auth.isGuest()) {
       return '<div class="journey sheet">' + EC.avatarHTML(prof, 64) +
         '<div class="stack journey-txt"><b class="h3">Chào ' + esc(prof.displayName) + '!</b><span class="muted">Cấp ' + (lv.idx + 1) + ' · ' + esc(lv.name) + ' · ' + T.stars + ' sao · ' + T.badges + '/' + T.zones + ' huy hiệu</span></div>' +
-        '<div class="row"><a class="btn" href="#kham-pha">Tiếp tục hành trình</a><a class="btn btn-ghost" href="#ho-chieu">🌸 Phiếu bé ngoan</a></div></div>';
+        '<div class="row"><a class="btn" href="#kham-pha">Tiếp tục hành trình</a><a class="btn btn-ghost" href="#so-be-ngoan">🌸 Sổ Bé Ngoan</a></div></div>';
     }
     return '<div class="journey sheet">' + EC.avatarHTML(prof, 64) +
       '<div class="stack journey-txt"><b class="h3">Bé đã có hồ sơ chưa?</b><span class="muted">Tạo hồ sơ để lưu sao và huy hiệu.' + (T.stars ? ' Bé đang có ' + T.stars + ' sao.' : '') + '</span></div>' +
@@ -757,10 +750,10 @@
     paint();
   }, 'Thử thách xanh');
 
-  /* ================= SỔ CỦA BÉ / PHIẾU BÉ NGOAN ================= */
-  EC.route('so-cua-be', function () { location.replace('#ho-chieu'); }, 'Phiếu bé ngoan');
-  EC.route('phieu-be-ngoan', function () { location.replace('#ho-chieu'); }, 'Phiếu bé ngoan');
-  EC.route('so-be-ngoan', function () { location.replace('#ho-chieu'); }, 'Phiếu bé ngoan');
+  /* ================= SỔ BÉ NGOAN (các đường dẫn cũ giữ tương thích) ================= */
+  EC.route('so-cua-be', function () { location.replace('#so-be-ngoan'); }, 'Sổ Bé Ngoan');
+  EC.route('phieu-be-ngoan', function () { location.replace('#so-be-ngoan'); }, 'Sổ Bé Ngoan');
+  EC.route('ho-chieu', function () { location.replace('#so-be-ngoan'); }, 'Sổ Bé Ngoan');
 
   /* ================= TRÒ CHƠI (tổng hợp) ================= */
   EC.route('tro-choi', function (view) {
@@ -787,12 +780,12 @@
       '</div></div></div></section>';
   }, 'Trò chơi');
 
-  /* ================= PHỤ HUYNH & GIÁO VIÊN ================= */
+  /* ================= GÓC PHỤ HUYNH ================= */
   EC.route('phu-huynh', function (view) {
     var tabs = [['tiendo', 'Tiến độ của bé'], ['dung', 'Cách dùng'], ['tuoi', 'Độ tuổi'], ['giaoan', 'Giáo án'], ['antoan', 'An toàn'], ['phieu', 'Phiếu quan sát'], ['hoidap', 'Hỏi đáp']];
     var cur = store.get('ptab', 'tiendo');
     view.innerHTML = '<section class="section"><div class="wrap">' +
-      EC.head({ title: 'Phụ huynh & giáo viên', sc: '--c-den' }) +
+      EC.head({ title: 'Góc phụ huynh', sc: '--c-den', side: '<div class="row"><a class="btn btn-sm btn-ghost" href="#huong-dan">Hướng dẫn</a><button class="btn btn-sm btn-ghost" type="button" data-sound>🔊 Âm thanh</button><a class="btn btn-sm btn-ghost" href="#ma-qr">Mã QR</a></div>' }) +
       '<div class="ptabs" role="tablist">' + tabs.map(function (t) { return '<button type="button" role="tab" id="tab-' + t[0] + '" data-t="' + t[0] + '" aria-selected="' + (t[0] === cur) + '">' + t[1] + '</button>'; }).join('') + '</div>' +
       '<div id="ptab-body" role="tabpanel"></div></div></section>';
     function show(t) {

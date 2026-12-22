@@ -340,7 +340,7 @@ EC.VALUES = [
 
 EC.ROADMAP = [
   { stage: 'Giai đoạn 1', name: 'Một mã QR chung trong hộp', what: 'Quét để vào trang ECOCRAYON: nguyên liệu, câu đố, trò chơi và hướng dẫn.', state: 'now' },
-  { stage: 'Giai đoạn 2', name: 'Thế giới khám phá', what: 'Trường học 3D, 4 vùng đất, trò chơi, tiếng Anh rau củ, Phiếu bé ngoan và 4 huy hiệu. Chính là trang bạn đang dùng.', state: 'now' },
+  { stage: 'Giai đoạn 2', name: 'Thế giới khám phá', what: 'Trường học 3D, 4 vùng đất, trò chơi, tiếng Anh rau củ, Sổ Bé Ngoan và 4 huy hiệu. Chính là trang bạn đang dùng.', state: 'now' },
   { stage: 'Giai đoạn 3', name: 'AR – thực tế tăng cường', what: 'Quét tranh đã tô để xem mô hình 3D hoặc hoạt cảnh.', state: 'next' },
   { stage: 'Nghiên cứu sau', name: 'AI nhận diện tranh', what: 'Nhận ra chủ đề bức tranh và gợi ý nội dung học phù hợp.', state: 'later' }
 ];
@@ -429,7 +429,7 @@ EC.FAQ = [
   { q: 'Vì sao màu bút không giống hệt màu trên web?', a: 'Màu thực vật đậm nhạt khác nhau tùy cách chiết xuất, tỷ lệ phối trộn và nền sáp. Màu trên màn hình chỉ để minh họa.' },
   { q: 'Tiến trình của bé có bị mất không?', a: 'Điểm, sao, huy hiệu và tranh được lưu ngay trên trình duyệt của máy đang dùng, theo từng hồ sơ. Đổi máy, xóa dữ liệu duyệt web hoặc dùng chế độ ẩn danh thì máy mới sẽ không có tiến trình cũ. Ở trang Hồ sơ có nút tải bản sao dữ liệu của bé.' },
   { q: 'Lớp học dùng chung một máy được không?', a: 'Được. Mỗi bé tạo một hồ sơ riêng (tên đăng nhập và mật khẩu). Bé đăng xuất khi xong lượt để bạn khác đăng nhập. Giáo viên xem tiến độ cả lớp ở trang Quản trị.' },
-  { q: 'Có cần đăng nhập mới chơi được không?', a: 'Không. Bé có thể chơi thử ngay. Muốn giữ sao, huy hiệu và mở Sổ Phiếu bé ngoan thì phụ huynh giúp bé tạo hồ sơ; tiến trình chơi thử được chuyển vào hồ sơ mới.' }
+  { q: 'Có cần đăng nhập mới chơi được không?', a: 'Không. Bé có thể chơi thử ngay. Muốn giữ sao, huy hiệu và mở Sổ Bé Ngoan thì phụ huynh giúp bé tạo hồ sơ; tiến trình chơi thử được chuyển vào hồ sơ mới.' }
 ];
 
 /* Phiếu quan sát buổi dùng thử (Bước 6 trong kế hoạch) */
@@ -440,4 +440,4 @@ EC.OBS_SCALES = [
   { id: 'len-mau', label: 'Bút lên màu tốt' },
   { id: 'do-cung', label: 'Bút cứng, ít gãy' }
 ];
-EC.OBS_ACTS = ['Trường học ECOCRAYON', 'Bản đồ 4 vùng đất', 'Vương quốc sắc màu', 'Phòng thí nghiệm phép thuật', 'Thành phố tái chế', 'Hành tinh xanh', 'Tiếng Anh rau củ', 'Phiếu bé ngoan', 'Trang màu (QR)', 'Ghép cặp', 'Phân loại rác', 'Đố vui', 'Bếp pha màu', 'Thí nghiệm đổi màu', 'Tô màu', 'Thử thách xanh', 'Đồ tái chế'];
+EC.OBS_ACTS = ['Trường học ECOCRAYON', 'Bản đồ 4 vùng đất', 'Vương quốc sắc màu', 'Phòng thí nghiệm phép thuật', 'Thành phố tái chế', 'Hành tinh xanh', 'Tiếng Anh rau củ', 'Sổ Bé Ngoan', 'Trang màu (QR)', 'Ghép cặp', 'Phân loại rác', 'Đố vui', 'Bếp pha màu', 'Thí nghiệm đổi màu', 'Tô màu', 'Thử thách xanh', 'Đồ tái chế'];

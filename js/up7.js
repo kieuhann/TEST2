@@ -159,13 +159,13 @@
   }, 'Trò chơi');
 
   /* =====================================================================
-     3. CẢI TIẾN CÁC TỪ "HỘ CHIẾU" CÒN SÓT TRÊN GIAO DIỆN
+     3. ĐỒNG BỘ NHÃN SỔ BÉ NGOAN TRÊN THANH ĐIỀU HƯỚNG
      ===================================================================== */
   var oldRenderChrome = EC.renderChrome;
   if (oldRenderChrome) {
     EC.renderChrome = function () {
       oldRenderChrome();
-      var tbp = $('.tabbar a[data-nav="hochieu"] .tb-lbl');
+      var tbp = $('.tabbar a[data-nav="sobe"] .tb-lbl');
       if (tbp) tbp.textContent = 'Bé ngoan';
     };
   }
