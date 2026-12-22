@@ -1,0 +1,214 @@
+/* ECOCRAYON – Giao diện 3D Trường Học ECOCRAYON (Play Together vibe, mượt trên máy tính và điện thoại) */
+
+.sc-wrap { display: flex; flex-direction: column; gap: 16px; }
+.sc-topbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 14px; border-radius: 24px; border: 3px solid var(--ink);
+  background: rgba(255, 255, 255, .94); box-shadow: 0 5px 0 rgba(42, 30, 92, .14);
+}
+.sc-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sc-title-pill {
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px; border-radius: 999px;
+  border: 3px solid var(--ink); background: var(--pop-yellow); font-family: var(--font-display); font-weight: 800; font-size: 20px;
+}
+
+/* Sân khấu 3D có viền bo tròn, bóng nổi & chuyển cảnh mượt */
+.sc-stage-card {
+  position: relative; overflow: hidden; border-radius: 32px; border: 4px solid var(--ink);
+  background: #D4F0FF; box-shadow: 0 10px 0 rgba(42, 30, 92, .18);
+  transition: transform .25s ease;
+}
+.sc-stage-card.sc-zoom { animation: scZoomIn .38s cubic-bezier(.25, 1.3, .5, 1); }
+@keyframes scZoomIn { from { opacity: .35; transform: scale(.94); } to { opacity: 1; transform: scale(1); } }
+.sc-svg { display: block; width: 100%; height: auto; user-select: none; }
+
+/* Vùng tương tác trong cảnh 3D */
+.sc-hit { cursor: pointer; outline: none; transition: filter .18s ease, transform .18s ease; }
+.sc-hit:hover, .sc-hit:focus-visible { filter: drop-shadow(0 0 10px rgba(255, 210, 63, .95)) brightness(1.04); }
+.sc-door-main:hover .sc-badge-float { transform: translateY(-6px); }
+.sc-badge-float { transition: transform .25s ease; animation: scFloat 1.8s ease-in-out infinite; }
+@keyframes scFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+.sc-class-door .sc-door-leaf { transform-box: fill-box; transform-origin: left center; transition: transform .22s ease; }
+.sc-class-door:hover .sc-door-leaf, .sc-class-door:focus-visible .sc-door-leaf { transform: scaleX(.88); }
+
+/* Chuyển động nhẹ nhàng tự nhiên (không rối mắt) */
+.sc-bob1 { animation: scBob 2.6s ease-in-out infinite; }
+.sc-bob2 { animation: scBob 3.1s ease-in-out infinite reverse; }
+@keyframes scBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.sc-cloud-a { animation: scDrift 24s linear infinite; }
+.sc-cloud-b { animation: scDrift 32s linear infinite reverse; }
+@keyframes scDrift { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(34px); } }
+
+/* Thanh hành động nổi ngay dưới cảnh 3D */
+.sc-dock {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px;
+  padding: 12px; border-radius: 26px; border: 3px solid var(--ink);
+  background: #FFFFFF; box-shadow: 0 6px 0 rgba(42, 30, 92, .12);
+}
+.sc-dock-bubble {
+  display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 22px;
+  border: 3px solid var(--ink); background: #FFFDF2; font-family: var(--font-display); font-weight: 800; font-size: 19px;
+}
+
+/* Lưới chọn nhanh 4 lớp học ở hành lang (cực tiện trên điện thoại) */
+.sc-door-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.sc-dcard {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 10px;
+  border-radius: 24px; border: 3px solid var(--ink); background: #FFFFFF; color: var(--ink);
+  text-decoration: none; text-align: center; box-shadow: 0 5px 0 var(--ink);
+  transition: transform .14s ease, box-shadow .14s ease;
+}
+.sc-dcard:hover { transform: translateY(-3px); box-shadow: 0 8px 0 var(--ink); }
+.sc-dcard-ico { font-size: 36px; line-height: 1.1; }
+.sc-dcard b { font-family: var(--font-display); font-size: 18px; font-weight: 800; }
+.sc-dcard span { font-size: 14px; font-weight: 700; opacity: .8; }
+.sc-dcard.c1 { background: #FFE2EE; }
+.sc-dcard.c2 { background: #EEE3FF; }
+.sc-dcard.c3 { background: #FFE8D1; }
+.sc-dcard.c4 { background: #D9F9E1; }
+.sc-dcard.done { box-shadow: 0 5px 0 #2FC15A; border-color: #1F8A3E; }
+
+/* Khung hoạt động tương tác trong từng lớp học */
+.sc-teacher-bar {
+  display: flex; align-items: center; gap: 14px; padding: 12px 16px;
+  border-radius: 26px; border: 3px solid var(--ink); background: #FFFDF4;
+  box-shadow: 0 6px 0 rgba(42, 30, 92, .12);
+}
+.sc-teacher-ava {
+  flex: 0 0 64px; height: 64px; border-radius: 50%; border: 3px solid var(--ink);
+  background: var(--pop-yellow); display: grid; place-items: center; font-size: 34px;
+}
+.sc-teacher-say { flex: 1; min-width: 0; }
+.sc-teacher-say b { display: block; font-size: 17px; color: var(--pop-purple); }
+.sc-teacher-say p { margin: 2px 0 0; font-family: var(--font-display); font-size: 20px; font-weight: 800; line-height: 1.25; }
+
+.sc-act-tabs { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.sc-act-tab {
+  padding: 10px 20px; border-radius: 999px; border: 3px solid var(--ink); background: #FFFFFF;
+  font-family: var(--font-display); font-weight: 800; font-size: 18px; cursor: pointer;
+  box-shadow: 0 4px 0 var(--ink); transition: transform .12s;
+}
+.sc-act-tab[aria-selected="true"] { background: var(--pop-yellow); transform: translateY(-2px); box-shadow: 0 6px 0 var(--ink); }
+
+.sc-act-box {
+  padding: 20px; border-radius: 30px; border: 3px solid var(--ink); background: #FFFFFF;
+  box-shadow: 0 8px 0 rgba(42, 30, 92, .12);
+}
+.sc-act-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+.sc-act-head h3 { margin: 0; font-size: 23px; }
+
+/* Lớp 1: Phối màu & Tô tranh mini */
+.sc-mix-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; margin: 14px 0; }
+.sc-mix-pot {
+  width: 78px; height: 78px; border-radius: 50%; border: 4px solid var(--ink); cursor: pointer;
+  box-shadow: 0 5px 0 var(--ink); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px;
+  font-family: var(--font-display); font-weight: 800; font-size: 14px; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .4);
+  transition: transform .14s;
+}
+.sc-mix-pot:hover { transform: scale(1.08); }
+.sc-mix-pot.picked { box-shadow: 0 0 0 5px #fff, 0 0 0 9px var(--pop-pink); transform: scale(1.1); }
+.sc-mix-bowl {
+  display: flex; align-items: center; justify-content: center; gap: 12px; padding: 14px 20px;
+  border-radius: 24px; border: 3px dashed #C7BCEB; background: #FFFDF4; min-height: 92px;
+}
+.sc-mix-dot {
+  width: 58px; height: 58px; border-radius: 50%; border: 3px solid var(--ink); display: grid; place-items: center;
+  font-weight: 900; font-size: 22px; background: #F5F2FF;
+}
+.sc-mix-res {
+  min-width: 112px; padding: 10px 16px; border-radius: 999px; border: 3px solid var(--ink);
+  font-family: var(--font-display); font-weight: 800; font-size: 20px; text-align: center;
+}
+
+.sc-mini-canvas { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; }
+.sc-mini-svg-paint { width: 100%; max-width: 440px; margin: 0 auto; display: block; border: 3px solid var(--ink); border-radius: 22px; background: #fff; cursor: pointer; }
+.sc-mini-svg-paint .mp { transition: fill .2s ease; cursor: pointer; }
+.sc-mini-svg-paint .mp:hover { opacity: .88; }
+.sc-mini-pal { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.sc-pal-btn {
+  width: 48px; height: 48px; border-radius: 50%; border: 3px solid var(--ink); cursor: pointer;
+  box-shadow: 0 4px 0 var(--ink); transition: transform .12s;
+}
+.sc-pal-btn[aria-pressed="true"] { transform: scale(1.18); box-shadow: 0 0 0 4px #fff, 0 0 0 7px var(--ink); }
+
+/* Lớp 2: Ghép rau củ màu sắc & Mô phỏng tạo màu */
+.sc-match-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.sc-mcard {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 8px;
+  border-radius: 22px; border: 3px solid var(--ink); background: #FFFDF8; cursor: pointer;
+  box-shadow: 0 5px 0 var(--ink); transition: transform .14s, background .2s;
+}
+.sc-mcard:hover { transform: translateY(-3px); }
+.sc-mcard svg { width: 72px; height: 72px; }
+.sc-mcard b { font-size: 17px; }
+.sc-mcard.selected { background: #FFF1B3; box-shadow: 0 0 0 4px var(--pop-purple), 0 5px 0 var(--ink); }
+.sc-mcard.matched { background: #D9F9E1; border-color: #2FC15A; opacity: .75; pointer-events: none; }
+
+.sc-sim-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
+.sc-sim-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 10px;
+  border-radius: 22px; border: 3px solid var(--ink); background: #fff; cursor: pointer;
+  box-shadow: 0 5px 0 var(--ink); font-family: var(--font-display); font-weight: 800; font-size: 17px;
+}
+.sc-sim-btn.done { background: #D9F9E1; border-color: #2FC15A; }
+.sc-sim-btn:disabled { opacity: .45; cursor: not-allowed; }
+.sc-sim-tube {
+  display: flex; align-items: center; justify-content: center; gap: 18px; padding: 16px;
+  border-radius: 24px; background: #F5F0FF; border: 3px dashed #BFAEF0; margin-top: 12px;
+}
+
+/* Lớp 3: Phân loại rác & Biến hóa tái chế */
+.sc-bin-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+.sc-bin-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 6px;
+  border-radius: 22px; border: 3px solid var(--ink); color: #fff; cursor: pointer;
+  box-shadow: 0 5px 0 var(--ink); font-family: var(--font-display); font-weight: 800; font-size: 17px;
+  transition: transform .14s;
+}
+.sc-bin-btn:hover { transform: translateY(-4px); }
+.sc-bin-btn span { font-size: 30px; }
+.sc-trash-card {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px;
+  border-radius: 24px; border: 3px solid var(--ink); background: #FFFDF2; max-width: 240px; margin: 0 auto;
+}
+.sc-trash-card svg { width: 88px; height: 88px; }
+
+/* Lớp 4: Vòng đời cây & Chăm sóc chậu cây */
+.sc-life-slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+.sc-life-slot {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 98px; padding: 10px;
+  border-radius: 20px; border: 3px dashed #9FD5A9; background: #F6FDF7; text-align: center; font-weight: 800;
+}
+.sc-life-slot.filled { border-style: solid; border-color: #2FC15A; background: #D9F9E1; }
+.sc-plant-stage {
+  display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px;
+  border-radius: 26px; border: 3px solid var(--ink); background: linear-gradient(180deg, #DDF4FF, #EEFCE8);
+}
+
+/* Banner hoàn thành hoạt động & liên kết tới 4 vùng khám phá */
+.sc-done-banner {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+  margin-top: 16px; padding: 16px 20px; border-radius: 26px; border: 3px solid #1F8A3E;
+  background: linear-gradient(90deg, #DFFCE6, #FFF6C4); box-shadow: 0 6px 0 rgba(31, 138, 62, .25);
+  animation: scZoomIn .35s ease;
+}
+.sc-done-banner b { display: block; font-size: 21px; }
+.sc-zone-bridge {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 18px; border-radius: 26px; border: 3px solid var(--ink);
+  background: linear-gradient(90deg, #FFF5C8, #FFE2EE); box-shadow: 0 6px 0 rgba(42, 30, 92, .12);
+}
+.sc-zone-bridge b { font-size: 19px; }
+
+@media (max-width: 780px) {
+  .sc-door-cards { grid-template-columns: repeat(2, 1fr); }
+  .sc-mini-canvas { grid-template-columns: 1fr; }
+  .sc-match-grid { grid-template-columns: repeat(2, 1fr); }
+  .sc-sim-steps { grid-template-columns: 1fr; }
+  .sc-bin-row { grid-template-columns: repeat(2, 1fr); }
+  .sc-life-slots { grid-template-columns: repeat(2, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sc-bob1, .sc-bob2, .sc-cloud-a, .sc-cloud-b, .sc-badge-float { animation: none !important; }
+}

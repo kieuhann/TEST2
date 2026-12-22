@@ -1,74 +1,138 @@
-/* ECOCRAYON – âm thanh dễ thương: tiếng chuông nhỏ, tiếng "boing" nhẹ, giọng bi bô của nhân vật
-   và nhạc nền hộp nhạc vui tai. Nạp SAU app.js; ghi đè các hàm âm thanh cũ, vẫn dùng nút loa cũ để bật/tắt. */
+/* ECOCRAYON – âm thanh ấm áp, trong trẻo (marimba, kalimba, chuông pha lê) và nhạc nền vui tươi.
+   Nạp SAU app.js; ghi đè các hàm âm thanh cũ, vẫn dùng chung nút loa để bật/tắt. */
 (function () {
   'use strict';
   var S = EC.sfx, M = EC.music;
   if (!S || !M) return;
 
-  /* Chỉ phát âm thanh sau khi bé đã chạm vào màn hình (trình duyệt yêu cầu) */
   var touched = false;
-  ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, function () { touched = true; }, { capture: true, passive: true }); });
+  ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) {
+    document.addEventListener(ev, function () { touched = true; }, { capture: true, passive: true });
+  });
 
-  var hz = function (m) { return 440 * Math.pow(2, (m - 69) / 12); };
+  function out(ctx) {
+    if (!S._out) {
+      var lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 3800;
+      lp.Q.value = 0.7;
+      var comp = ctx.createDynamicsCompressor ? ctx.createDynamicsCompressor() : null;
+      var g = ctx.createGain();
+      g.gain.value = 0.85;
+      if (comp) { lp.connect(comp); comp.connect(g); } else { lp.connect(g); }
+      g.connect(ctx.destination);
+      S._out = lp;
+    }
+    return S._out;
+  }
 
-  /* Chuông nhỏ: sóng sin + một nốt cao hơn rất nhẹ, tắt nhanh (nghe như hộp nhạc) */
+  /* Marimba / Kalimba ấm áp: sóng sin + hòa âm bậc 2 & 3 tắt nhanh */
+  function marimba(ctx, dest, f, t, dur, vol) {
+    var o1 = ctx.createOscillator(), g1 = ctx.createGain();
+    o1.type = 'sine'; o1.frequency.setValueAtTime(f, t);
+    g1.gain.setValueAtTime(0.0001, t);
+    g1.gain.linearRampToValueAtTime(vol, t + 0.009);
+    g1.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o1.connect(g1); g1.connect(dest);
+    o1.start(t); o1.stop(t + dur + 0.04);
+
+    var o2 = ctx.createOscillator(), g2 = ctx.createGain();
+    o2.type = 'triangle'; o2.frequency.setValueAtTime(f * 2, t);
+    g2.gain.setValueAtTime(0.0001, t);
+    g2.gain.linearRampToValueAtTime(vol * 0.22, t + 0.007);
+    g2.gain.exponentialRampToValueAtTime(0.0001, t + Math.min(dur * 0.45, 0.2));
+    o2.connect(g2); g2.connect(dest);
+    o2.start(t); o2.stop(t + dur + 0.04);
+  }
+
+  /* Chuông pha lê / glockenspiel lung linh */
   function bell(ctx, dest, f, t, dur, vol) {
     var o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain(), g2 = ctx.createGain();
-    o.type = 'sine'; o.frequency.value = f; o2.type = 'sine'; o2.frequency.value = f * 2.005;
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    g2.gain.setValueAtTime(0.0001, t); g2.gain.exponentialRampToValueAtTime(vol * 0.28, t + 0.01); g2.gain.exponentialRampToValueAtTime(0.0001, t + dur * 0.5);
+    o.type = 'sine'; o.frequency.setValueAtTime(f, t);
+    o2.type = 'sine'; o2.frequency.setValueAtTime(f * 2.756, t);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    g2.gain.setValueAtTime(0.0001, t); g2.gain.linearRampToValueAtTime(vol * 0.18, t + 0.008); g2.gain.exponentialRampToValueAtTime(0.0001, t + dur * 0.35);
     o.connect(g); o2.connect(g2); g.connect(dest); g2.connect(dest);
     o.start(t); o2.start(t); o.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
   }
-  /* Tiếng trượt cao độ (boing, bi bô) */
+
+  /* Tiếng trượt cao độ êm dịu */
   function glide(ctx, dest, f0, f1, t, dur, vol, type) {
     var o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = type || 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(40, f1), t + dur);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(f0, t);
+    o.frequency.exponentialRampToValueAtTime(Math.max(60, f1), t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + 0.05);
-  }
-  function out(ctx) {
-    if (!S._out) {
-      var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 4200;
-      var g = ctx.createGain(); g.gain.value = 0.9; lp.connect(g); g.connect(ctx.destination); S._out = lp;
-    }
-    return S._out;
   }
 
   S.play = function (kind) {
     if (!touched || !this.on || !this.audio()) return;
     try {
       var ctx = this.ctx, t = ctx.currentTime, d = out(ctx);
-      if (kind === 'good') { [784, 988, 1319].forEach(function (f, i) { bell(ctx, d, f, t + i * 0.09, 0.45, 0.12); }); }
-      else if (kind === 'bad') { glide(ctx, d, 420, 250, t, 0.28, 0.09, 'sine'); glide(ctx, d, 330, 210, t + 0.14, 0.3, 0.07, 'sine'); }
-      else if (kind === 'win') { [523, 659, 784, 1046, 1319, 1568].forEach(function (f, i) { bell(ctx, d, f, t + i * 0.1, 0.7, 0.13); }); bell(ctx, d, 2093, t + 0.62, 0.9, 0.06); }
-      else if (kind === 'flip') { bell(ctx, d, 1175, t, 0.18, 0.09); }
-      else if (kind === 'boing') { glide(ctx, d, 200, 620, t, 0.18, 0.12, 'sine'); glide(ctx, d, 620, 300, t + 0.16, 0.22, 0.09, 'sine'); }
-      else if (kind === 'sparkle') { [1568, 2093, 1760, 2349].forEach(function (f, i) { bell(ctx, d, f, t + i * 0.055, 0.35, 0.06); }); }
-      else { glide(ctx, d, 520, 880, t, 0.09, 0.1, 'sine'); }   /* pop */
-    } catch (e) { /* không có âm thanh cũng không sao */ }
-  };
-
-  /* Giọng bi bô của nhân vật: mỗi âm tiết là một tiếng "bip" trượt cao độ. Nhân vật khác nhau có giọng khác nhau. */
-  var VOICES = { besap: [560, 'sine'], mam: [680, 'sine'], eco: [330, 'triangle'], robo: [240, 'square'], earth: [450, 'sine'], hero: [520, 'sine'] };
-  S.babble = function (text, who) {
-    if (!touched || !this.on || !this.audio()) return;
-    try {
-      var ctx = this.ctx, d = out(ctx), t = ctx.currentTime + 0.02, v = VOICES[who] || VOICES.besap;
-      var syl = Math.max(3, Math.min(16, Math.round(String(text || '').replace(/\s+/g, ' ').length / 4)));
-      for (var i = 0; i < syl; i++) {
-        var up = (i % 3 === 2) ? 1.25 : (i % 2 ? 1.08 : 0.94), f = v[0] * up * (1 + (Math.random() - 0.5) * 0.12);
-        glide(ctx, d, f, f * 1.18, t + i * 0.085, 0.07, v[1] === 'square' ? 0.03 : 0.09, v[1]);
+      if (kind === 'good') {
+        /* Hợp âm C major 9 vui tươi bằng marimba + chuông */
+        [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) {
+          marimba(ctx, d, f, t + i * 0.065, 0.38, 0.11);
+        });
+        bell(ctx, d, 1567.98, t + 0.22, 0.45, 0.055);
+      } else if (kind === 'bad') {
+        /* Âm nhẹ nhàng dễ thương thay vì tiếng rè khó chịu */
+        marimba(ctx, d, 392, t, 0.2, 0.085);
+        marimba(ctx, d, 311.13, t + 0.12, 0.26, 0.075);
+      } else if (kind === 'win' || kind === 'cheer') {
+        /* Giai điệu ăn mừng trong trẻo */
+        [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98].forEach(function (f, i) {
+          marimba(ctx, d, f, t + i * 0.085, 0.55, 0.11);
+          bell(ctx, d, f * 2, t + i * 0.085 + 0.02, 0.45, 0.035);
+        });
+        bell(ctx, d, 2093, t + 0.56, 0.85, 0.055);
+      } else if (kind === 'flip') {
+        marimba(ctx, d, 880, t, 0.14, 0.08);
+      } else if (kind === 'boing') {
+        glide(ctx, d, 260, 620, t, 0.16, 0.095, 'sine');
+        glide(ctx, d, 620, 440, t + 0.14, 0.18, 0.07, 'sine');
+      } else if (kind === 'sparkle' || kind === 'chime') {
+        [1046.5, 1318.5, 1567.98, 2093].forEach(function (f, i) {
+          bell(ctx, d, f, t + i * 0.055, 0.42, 0.055);
+        });
+      } else if (kind === 'door') {
+        /* Tiếng chuông cửa trường học thân thiện (ding-dong) */
+        bell(ctx, d, 659.25, t, 0.45, 0.11);
+        bell(ctx, d, 523.25, t + 0.18, 0.55, 0.11);
+      } else if (kind === 'step') {
+        marimba(ctx, d, 320, t, 0.08, 0.06);
+      } else if (kind === 'splash') {
+        [440, 587.3, 880].forEach(function (f, i) { glide(ctx, d, f, f * 1.35, t + i * 0.045, 0.12, 0.06, 'sine'); });
+      } else {
+        /* pop mềm mại */
+        marimba(ctx, d, 659.25, t, 0.11, 0.085);
       }
     } catch (e) { /* bỏ qua */ }
   };
 
-  /* ---------- Nhạc nền: hai bản thu sẵn trong audio/ (ukulele, mộc cầm, chuông) ----------
-     nhac-chinh.mp3 cho trang chung, nhac-choi.mp3 (êm hơn) khi đang chơi trò chơi hoặc tô màu.
-     Muốn đổi nhạc: chép file mp3 khác đè lên, giữ nguyên tên. */
-  var LEVEL = 0.45, au = null, cur = '';
-  function track() { return /^#(choi\/|bai-hoc\/|to-mau)/.test(location.hash) ? 'audio/nhac-choi.mp3' : 'audio/nhac-chinh.mp3'; }
-  function level() { return M.ducked ? LEVEL * 0.25 : LEVEL; }
+  /* Giọng bi bô nhẹ nhàng: không dùng sóng vuông chói tai và tự tránh phát đè khi đang có giọng đọc */
+  var VOICES = { besap: 580, mam: 660, eco: 390, robo: 340, earth: 490, hero: 540 };
+  S.babble = function (text, who) {
+    if (!touched || !this.on || !this.audio()) return;
+    try {
+      if (window.speechSynthesis && window.speechSynthesis.speaking) return;
+      if (EC.voice && EC.voice.audio && !EC.voice.audio.paused) return;
+      var ctx = this.ctx, d = out(ctx), t = ctx.currentTime + 0.02, base = VOICES[who] || 520;
+      var syl = Math.max(2, Math.min(6, Math.round(String(text || '').replace(/\s+/g, ' ').length / 9)));
+      for (var i = 0; i < syl; i++) {
+        var mult = [1, 1.12, 1.25, 1.06, 1.18, 1.32][i % 6];
+        marimba(ctx, d, base * mult, t + i * 0.075, 0.1, 0.045);
+      }
+    } catch (e) { /* bỏ qua */ }
+  };
+
+  /* ---------- Nhạc nền ---------- */
+  var LEVEL = 0.36, au = null, cur = '';
+  function track() { return /^#(choi\/|bai-hoc\/|to-mau|truong-hoc|tieng-anh)/.test(location.hash) ? 'audio/nhac-choi.mp3' : 'audio/nhac-chinh.mp3'; }
+  function level() { return M.ducked ? LEVEL * 0.2 : LEVEL; }
   function load() {
     var src = track();
     if (!au) { au = new Audio(); au.loop = true; au.preload = 'auto'; }
@@ -82,7 +146,6 @@
   window.addEventListener('hashchange', function () { if (M.playing) load(); });
   document.addEventListener('visibilitychange', function () { if (!au) return; if (document.hidden) au.pause(); else if (M.playing && S.on) load(); });
 
-  /* Nhân vật nói thì có tiếng bi bô nhẹ (nếu loa đang bật) */
   var oldSet = EC.setBubble;
   EC.setBubble = function (row, text, mood) {
     oldSet(row, text, mood);

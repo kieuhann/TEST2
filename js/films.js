@@ -110,7 +110,7 @@
     var f = FILMS[id];
     if (!f) { location.replace('#bai-hoc'); return; }
     view.innerHTML = '<section class="section-tight cinema"><div class="wrap stack" style="gap:14px">' +
-      '<a class="back" href="#bai-hoc">‹ Bài học</a><h1 class="h2">' + esc(f.title) + '</h1>' +
+      '<a class="back" href="#phim">‹ Rạp phim nhỏ</a><h1 class="h2">' + esc(f.title) + '</h1>' +
       '<div class="screen" id="screen"></div>' +
       '<div class="film-bar" id="film-bar"></div><div id="film-under"></div></div></section>';
     var screen = $('#screen', view), bar = $('#film-bar', view), under = $('#film-under', view);
@@ -187,6 +187,17 @@
     document.addEventListener('visibilitychange', function hide() { if (!alive()) { document.removeEventListener('visibilitychange', hide); return; } if (document.hidden && timer && !paused) toggle(); });
     cover();
   }
-  EC.route('phim', page, 'Phim tình huống');
+  function cinemaHub(view) {
+    view.innerHTML = '<section class="section-tight cinema"><div class="wrap stack" style="gap:22px">' +
+      '<a class="back" href="#trang-chu">‹ Trang chủ</a>' +
+      EC.head({ title: '🎬 Rạp Phim Nhỏ ECOCRAYON', sc: '--c-bap-cai' }) +
+      '<div class="sheet stack" style="gap:12px"><h2 class="h3">🖍️ Gặp đội 7 bạn bút sáp</h2><div id="cinema-intro"></div></div>' +
+      '<div class="stack" style="gap:12px"><h2 class="h3">📺 4 Phim tình huống tương tác</h2><div class="lessoncards cinema-grid">' +
+        Object.keys(FILMS).map(function (k) { return EC.filmCard(k); }).join('') +
+      '</div></div>' +
+    '</div></section>';
+    if (EC.introFilm) EC.introFilm($('#cinema-intro', view));
+  }
+  EC.route('phim', cinemaHub, 'Rạp phim nhỏ');
   EC.route('phim/', page, function (n, id) { return FILMS[id] ? FILMS[id].title : 'Phim tình huống'; });
 })();

@@ -25,29 +25,19 @@
     row.setAttribute('data-tip', n + 1); EC.setBubble(row, list[n], 'wow'); EC.flash(row, 'talk'); V.autoSay(list[n]);
   });
 
-  /* ---------- Mảnh ghép sắc màu: mỗi vùng hoàn thành được một mảnh ---------- */
-  var HEX = { 'sac-mau': '#3FA34D', 'phep-thuat': '#8A4FC4', 'tai-che': '#F08A2A', 'hanh-tinh': '#2F7BE0' };
-  EC.pieces = function () {
-    var zs = EC.zones(), have = 0;
-    var cells = zs.map(function (z, i) {
-      var got = !!P.data.badges[z.id]; if (got) have++;
-      return '<a class="piece p' + (i % 4) + (got ? ' got' : '') + '" href="#vung/' + z.id + '" style="--pc:' + (HEX[z.id] || '#E02B6B') + '" aria-label="' + esc(z.name) + (got ? ': đã có mảnh' : ': chưa có mảnh') + '">' + (got ? A.star() : '<b>?</b>') + '</a>';
-    }).join('');
-    return '<div class="mosaic' + (have === zs.length ? ' full' : '') + '"><div class="mosaic-grid">' + cells + '</div><p><b>' + have + '/' + zs.length + '</b> mảnh sắc màu</p></div>';
-  };
-  var oldAll = EC.worldAll;
-  EC.worldAll = function () { return EC.pieces() + oldAll(); };
+  /* ---------- Lược bỏ mảnh ghép sắc màu theo yêu cầu (giữ giao diện gọn, dễ hiểu) ---------- */
+  EC.pieces = function () { return ''; };
 
-  /* ---------- Phòng triển lãm của bé ---------- */
+  /* ---------- Phòng triển lãm của bé (tranh tô & cây sáp bé tạo) ---------- */
   EC.route('trien-lam', function (view) {
     var crayons = (P.data.myCrayons || []).slice().reverse();
-    view.innerHTML = '<section class="section-tight expo"><div class="wrap stack" style="gap:18px">' +
-      '<a class="back" href="#ho-chieu">‹ Hộ chiếu</a>' + EC.head({ title: 'Triển lãm của bé', sc: '--c-bap-cai' }) +
-      EC.pieces() +
-      '<h2 class="h2">Tranh</h2><div class="frames" id="ex-art"></div>' +
-      '<h2 class="h2">Cây sáp</h2><div class="frames">' + (crayons.length ? crayons.map(function (d) {
+    view.innerHTML = '<section class="section-tight expo"><div class="wrap stack" style="gap:20px">' +
+      '<div class="row" style="justify-content:space-between"><a class="back" href="#to-mau">‹ Xưởng tô màu</a><a class="btn btn-sm btn-ghost" href="#ho-chieu">🌸 Phiếu bé ngoan</a></div>' +
+      EC.head({ title: '🖼️ Triển lãm của bé', sc: '--c-bap-cai' }) +
+      '<div class="sheet stack" style="gap:14px"><div class="row" style="justify-content:space-between;align-items:center"><h2 class="h3">🎨 Tranh bé đã tô</h2><a class="btn btn-sm" href="#to-mau">+ Tô thêm tranh</a></div><div class="frames" id="ex-art"></div></div>' +
+      '<div class="sheet stack" style="gap:14px"><div class="row" style="justify-content:space-between;align-items:center"><h2 class="h3">🖍️ Cây sáp bé sáng tạo</h2><a class="btn btn-sm c-la-dua" href="#choi/cong-thuc-mau-sap">+ Tạo cây sáp</a></div><div class="frames">' + (crayons.length ? crayons.map(function (d) {
         return '<figure class="frame">' + EC.crayonDesign(d, 'ex-crayon') + '<figcaption>' + esc(d.name) + '</figcaption></figure>';
-      }).join('') : '<a class="frame empty" href="#choi/cong-thuc-mau-sap">' + A.thing('b-crayon') + '<span>Tạo cây sáp</span></a>') + '</div>' +
+      }).join('') : '<a class="frame empty" href="#choi/cong-thuc-mau-sap">' + A.thing('b-crayon') + '<span>Tạo cây sáp đầu tiên</span></a>') + '</div></div>' +
       '</div></section>';
     EC.gallery.list(EC.auth.pid()).then(function (L) {
       var box = $('#ex-art', view); if (!box) return;

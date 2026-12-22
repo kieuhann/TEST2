@@ -197,11 +197,12 @@
       '<div class="mapbar sheet">' + EC.avatarHTML(prof, 52) +
         '<div class="stack mapbar-name"><b>' + esc(prof.displayName) + '</b><span class="small muted">Cấp ' + (lv.idx + 1) + ' · ' + esc(lv.name) + '</span></div>' +
         '<div class="mapstats"><span>' + A.star() + '<b>' + T.stars + '</b>/' + T.starsMax + ' sao</span><span><b>' + T.badges + '</b>/' + T.zones + ' huy hiệu</span><span><b>' + T.xp + '</b> XP</span></div>' +
-        (EC.auth.isGuest() ? '<a class="btn btn-sm" href="#dang-ky">Tạo hồ sơ</a>' : '<a class="btn btn-sm btn-ghost" href="#ho-chieu">Hộ chiếu</a>') +
+        (EC.auth.isGuest() ? '<a class="btn btn-sm" href="#dang-ky">Tạo hồ sơ</a>' : '<a class="btn btn-sm btn-ghost" href="#ho-chieu">🌸 Phiếu bé ngoan</a>') +
       '</div>' +
+      '<a class="school-banner" href="#truong-hoc"><span class="sb-ico">🏫</span><div class="sb-copy"><b>Trường Học ECOCRAYON</b><span>Trung tâm học tập 3D · Vào 4 lớp học trước khi khám phá!</span></div><span class="btn btn-sm">Vào trường ➜</span></a>' +
       '<div class="mapwrap">' + A.worldMap({ zones: mz, decos: decos }) + '</div>' +
       '<div class="zonecards">' + EC.zones().map(EC.zoneCard).join('') + '</div>' +
-      '<div class="row map-more"><a class="btn btn-ghost btn-sm" href="#tro-choi">Tất cả trò chơi</a><a class="btn btn-ghost btn-sm" href="#vuon-mau">7 bạn màu sáp</a><a class="btn btn-ghost btn-sm" href="#to-mau">Tô màu tự do</a><a class="btn btn-ghost btn-sm" href="#thu-thach">Thử thách xanh ở nhà</a></div>' +
+      '<div class="row map-more"><a class="btn btn-ghost btn-sm" href="#tro-choi">🎮 Trò chơi</a><a class="btn btn-ghost btn-sm" href="#tieng-anh">🍎 Tiếng Anh rau củ</a><a class="btn btn-ghost btn-sm" href="#phim">🎬 Rạp phim nhỏ</a><a class="btn btn-ghost btn-sm" href="#to-mau">🎨 Tô màu</a></div>' +
       '</div></section>';
     $$('.mz', view).forEach(function (a) { a.addEventListener('mouseenter', function () { S.play('pop'); }); });
   }, 'Bản đồ khám phá');
@@ -234,59 +235,63 @@
     if (first) { prog.visited[z.id] = Date.now(); P.save(); }
     var s = EC.zoneStats(z), games = EC.gamesOf(z), ch = z.challenge, chr = ch ? prog.games[ch.id] : null;
     var others = EC.zones().filter(function (x) { return x.id !== z.id; });
+    var CLASS_LINK = {
+      'sac-mau': { id: 'nghe-thuat', label: '🎨 Học trước ở Lớp Nghệ Thuật' },
+      'phep-thuat': { id: 'khoa-hoc', label: '🧪 Học trước ở Lớp Khoa Học' },
+      'tai-che': { id: 'moi-truong', label: '♻️ Học trước ở Lớp Môi Trường' },
+      'hanh-tinh': { id: 'thien-nhien', label: '🌱 Học trước ở Lớp Thiên Nhiên' }
+    };
+    var cl = CLASS_LINK[z.id];
     view.innerHTML =
       '<div class="zband c-' + z.color + '"><div class="wrap zband-in">' +
         '<div class="stack zband-copy"><a class="back" href="#kham-pha">‹ Bản đồ</a>' +
-          '<p class="eyebrow">Vùng đất · ' + esc(z.place) + '</p><h1 class="h1">' + esc(z.name) + '</h1>' +
-          '<div class="row zband-stats"><span class="chip">' + (s.badge ? '✓ Đã hoàn thành' : s.pct + '% đã khám phá') + '</span><span class="chip">' + A.star() + s.stars + '/' + s.starsMax + ' sao</span></div>' +
+          '<h1 class="h1">' + esc(z.name) + '</h1>' +
+          '<div class="row zband-stats"><span class="chip">' + (s.badge ? '✓ Đã nhận huy hiệu' : s.pct + '% hoàn thành') + '</span><span class="chip">' + A.star() + s.stars + '/' + s.starsMax + ' sao</span></div>' +
           '<div class="meter" role="progressbar" aria-label="Tiến độ vùng đất" aria-valuenow="' + s.pct + '" aria-valuemin="0" aria-valuemax="100"><span style="width:' + s.pct + '%"></span></div>' +
+          (cl ? '<div class="row" style="margin-top:6px"><a class="btn btn-sm btn-ghost" href="#truong-hoc/lop/' + cl.id + '">' + cl.label + '</a></div>' : '') +
         '</div>' +
-        '<div class="zband-guide">' + EC.mascotLine(z.hello, 'happy', 'z-guide', z.char) + '<p class="zchar-name"><b>' + esc(z.charName) + '</b> · ' + esc(z.charRole) + '</p></div>' +
+        '<div class="zband-guide">' + EC.mascotLine(z.hello, 'happy', 'z-guide', z.char) + '<p class="zchar-name"><b>' + esc(z.charName) + '</b></p></div>' +
       '</div></div>' +
 
-      '<section class="section-tight c-' + z.color + '"><div class="wrap">' + EC.worldPanel(z) + '</div></section>' +
-      '<div class="wrap row" style="justify-content:center"><button class="btn btn-big c-' + z.color + '" type="button" id="z-paint">Tô tranh vùng này</button><a class="btn btn-ghost" href="#trien-lam">Triển lãm của bé</a></div>' +
       '<section class="section-tight c-' + z.color + '"><div class="wrap">' +
-        EC.head({ title: 'Bài học', sc: '--c', side: '<span class="score">' + s.lessonsDone + '/' + s.lessonsTotal + ' bài</span>' }) +
-        '<div class="lessoncards">' + (EC.filmCard ? EC.filmCard(z.id) : '') + (z.lessons || []).map(function (l, i) {
-          var seen = !!prog.lessons[l.id];
-          return '<a class="lessoncard' + (seen ? ' seen' : '') + '" href="#bai-hoc/' + l.id + '"><span class="lc-n">' + (i + 1) + '</span><span class="lc-art">' + lessonThumb(l) + '</span><b>' + esc(l.title) + '</b><span class="lc-seen' + (seen ? '' : ' new') + '">' + (seen ? '✓ Đã xem' : 'Chưa xem') + '</span></a>';
-        }).join('') + '</div>' +
-      '</div></section>' +
-
-      '<section class="section-tight c-' + z.color + '"><div class="wrap">' +
-        EC.head({ title: 'Trò chơi', sc: '--c', side: '<span class="score">' + s.gamesDone + '/' + s.gamesTotal + ' trò</span>' }) +
+        EC.head({ title: '🎮 Trò chơi thực hành', sc: '--c', side: '<span class="score">' + s.gamesDone + '/' + s.gamesTotal + ' trò</span>' }) +
         '<div class="gamecards">' + games.map(function (g, i) {
           var r = prog.games[g.id];
-          return '<a class="gamecard c-' + z.color + '" href="#choi/' + g.id + '"><div class="gc-art">' + EC.pic(g.icon || 'b-quiz') + '</div><div style="min-width:0"><p class="eyebrow">Trò chơi ' + (i + 1) + ' · ' + (g.kind === 'tuduy' ? 'Tư duy' : 'Trò ngắn') + '</p><h3>' + esc(g.title) + '</h3><p>' + esc(g.desc) + '</p>' +
-            '<div class="row gc-meta">' + EC.starsHTML(r ? r.stars : 0) + '<span class="small muted">' + (r ? 'Kỷ lục ' + r.best + '/' + r.max + ' điểm' : 'Chưa chơi') + '</span></div></div></a>';
+          return '<a class="gamecard c-' + z.color + '" href="#choi/' + g.id + '"><div class="gc-art">' + EC.pic(g.icon || 'b-quiz') + '</div><div style="min-width:0"><h3>' + esc(g.title) + '</h3><p>' + esc(g.desc) + '</p>' +
+            '<div class="row gc-meta">' + EC.starsHTML(r ? r.stars : 0) + '</div></div></a>';
         }).join('') + '</div>' +
       '</div></section>' +
 
       (ch ? '<section class="section-tight c-' + z.color + '"><div class="wrap"><div class="challenge sheet">' +
         '<div class="ch-ico">' + A.thing('b-star') + '</div>' +
-        '<div class="stack ch-copy"><p class="eyebrow">Thử thách cuối vùng đất</p><h2 class="h3">' + esc(ch.title) + '</h2><p>' + esc(ch.desc) + ' Đạt từ ' + S2.stars[0] + '% để vượt qua.</p>' +
-          '<div class="row">' + EC.starsHTML(chr ? chr.stars : 0) + (chr ? (s.chPassed ? '<span class="chip chip-done">Đã vượt qua</span>' : '<span class="chip">Chưa vượt qua</span>') : '') + '</div></div>' +
-        '<a class="btn btn-big" href="#choi/' + ch.id + '">' + (chr ? 'Làm lại' : 'Bắt đầu') + '</a>' +
+        '<div class="stack ch-copy"><h2 class="h3">⭐ Thử thách: ' + esc(ch.title) + '</h2><p>' + esc(ch.desc) + '</p>' +
+          '<div class="row">' + EC.starsHTML(chr ? chr.stars : 0) + (chr ? (s.chPassed ? '<span class="chip chip-done">✓ Đã vượt qua</span>' : '<span class="chip">Cần ' + S2.badgeChallengeStars + ' sao</span>') : '') + '</div></div>' +
+        '<a class="btn btn-big" href="#choi/' + ch.id + '">' + (chr ? 'Chơi lại' : 'Thử thách ngay') + '</a>' +
       '</div></div></section>' : '') +
+
+      '<section class="section-tight c-' + z.color + '"><div class="wrap stack" style="gap:16px">' +
+        EC.head({ title: '🎬 Phim & 📖 Bài học nhanh', sc: '--c', side: '<span class="score">' + s.lessonsDone + '/' + s.lessonsTotal + ' bài</span>' }) +
+        (EC.filmCard ? '<div class="zfilm-slot">' + EC.filmCard(z.id) + '</div>' : '') +
+        '<div class="lessoncards">' + (z.lessons || []).map(function (l, i) {
+          var seen = !!prog.lessons[l.id];
+          return '<a class="lessoncard' + (seen ? ' seen' : '') + '" href="#bai-hoc/' + l.id + '"><span class="lc-n">' + (i + 1) + '</span><span class="lc-art">' + lessonThumb(l) + '</span><b>' + esc(l.title) + '</b><span class="lc-seen' + (seen ? '' : ' new') + '">' + (seen ? '✓ Xong' : 'Học') + '</span></a>';
+        }).join('') + '</div>' +
+      '</div></section>' +
 
       '<section class="section c-' + z.color + '"><div class="wrap"><div class="zreward sheet">' +
         '<div class="zr-medal">' + A.medal(z.badge.icon, 'var(--t-' + z.color + ')', s.badge, 'Huy hiệu ' + z.badge.name + (s.badge ? ', đã nhận' : ', chưa mở khóa')) + '</div>' +
-        '<div class="stack" style="gap:8px;min-width:0"><p class="eyebrow">Phần thưởng của vùng đất</p><h2 class="h3">Huy hiệu ' + esc(z.badge.name) + '</h2>' +
+        '<div class="stack" style="gap:8px;min-width:0"><h2 class="h3">🏅 Huy hiệu: ' + esc(z.badge.name) + '</h2>' +
           '<ul class="checklist">' +
-            '<li class="' + (s.gamesDone >= s.needGames ? 'ok' : '') + '">Hoàn thành ' + s.needGames + ' trò chơi (' + Math.min(s.gamesDone, s.needGames) + '/' + s.needGames + ')</li>' +
-            (ch ? '<li class="' + (s.chPassed ? 'ok' : '') + '">Vượt qua thử thách cuối (từ ' + S2.badgeChallengeStars + ' sao)</li>' : '') +
-            '<li class="' + (s.lessonsDone >= s.lessonsTotal ? 'ok' : '') + ' opt">Xem hết bài học – không bắt buộc (' + s.lessonsDone + '/' + s.lessonsTotal + ')</li>' +
+            '<li class="' + (s.gamesDone >= s.needGames ? 'ok' : '') + '">Chơi xong ' + s.needGames + ' trò chơi (' + Math.min(s.gamesDone, s.needGames) + '/' + s.needGames + ')</li>' +
+            (ch ? '<li class="' + (s.chPassed ? 'ok' : '') + '">Đạt từ ' + S2.badgeChallengeStars + ' sao ở thử thách cuối</li>' : '') +
           '</ul>' +
-          '<p class="small muted">Mỗi lần chơi bé nhận điểm kinh nghiệm (XP) và sao. Huy hiệu được ghi vào Hộ chiếu khám phá.</p>' +
-          (s.badge ? '<a class="btn btn-sm btn-ghost" href="#ho-chieu" style="align-self:flex-start">Xem trong hộ chiếu</a>' : '') +
+          '<p class="small muted">Huy hiệu tự động lưu vào Sổ Phiếu Bé Ngoan!</p>' +
+          (s.badge ? '<a class="btn btn-sm btn-ghost" href="#ho-chieu" style="align-self:flex-start">🌸 Xem Phiếu bé ngoan</a>' : '') +
         '</div></div>' +
-        (others.length ? '<nav class="row other-zones" aria-label="Vùng đất khác"><span class="small muted">Vùng đất khác:</span>' + others.map(function (o) { return '<a class="chip c-' + o.color + '" href="#vung/' + o.id + '">' + esc(o.name) + '</a>'; }).join('') + '</nav>' : '') +
+        (others.length ? '<nav class="row other-zones" aria-label="Vùng đất khác"><span class="small muted">Vùng khác:</span>' + others.map(function (o) { return '<a class="chip c-' + o.color + '" href="#vung/' + o.id + '">' + esc(o.name) + '</a>'; }).join('') + '</nav>' : '') +
       '</div></section>';
     if (first) showUnlock(z);
     V.autoSay(z.hello);
-    var zp = $('#z-paint', view);
-    if (zp) zp.addEventListener('click', function () { EC.store.set('studio-open', { 'sac-mau': 'vuon', 'phep-thuat': 'phongthinghiem', 'tai-che': 'thanhpho', 'hanh-tinh': 'rung' }[z.id]); EC.go('to-mau'); });
   }, function (n, zid) { var z = EC.zoneById(zid); return z ? z.name : 'Vùng đất'; });
 
   /* ================= BÀI HỌC ================= */
@@ -433,8 +438,6 @@
     var msg = stars === 3 ? 'Tuyệt vời! Bé đạt 3 sao!' : stars === 2 ? 'Giỏi lắm! Chơi lại để lấy đủ 3 sao nhé!' : 'Bé đã hoàn thành rồi! Thử lại, lần sau sẽ giỏi hơn!';
     if (api.isChallenge) msg = stars >= S2.badgeChallengeStars ? 'Bé đã vượt qua thử thách cuối!' : 'Cần đạt từ ' + S2.stars[0] + '% để vượt qua. Ôn lại bài học rồi thử lại nhé!';
     api.say(msg, stars >= 2 ? 'wow' : 'happy'); V.autoSay(msg);
-    var done = EC.zoneLevel(z), before = firstTime ? Math.max(0, done - 1 / (EC.gamesOf(z).length + 1)) : done;
-    var worldHTML = '<div class="result-world"><div class="rw-before">' + A.zoneScene(z.id, before) + '</div><div class="rw-after">' + A.zoneScene(z.id, done) + '</div></div><p class="rw-cap">' + (firstTime ? 'Nhờ bé, ' + z.name + ' vừa sáng màu thêm!' : z.name + ' đã khôi phục ' + Math.round(done * 100) + '%') + '</p>';
     var next = nextGameOf(z, game), newBest = !firstTime && score > prevBest;
     api.stage.innerHTML = '<div class="result sheet" role="region" aria-label="Kết quả">' +
       '<div class="result-stars" role="img" aria-label="Đạt ' + stars + ' trên 3 sao">' + [1, 2, 3].map(function (i) { return '<span class="rstar' + (i <= stars ? ' on' : '') + '" style="--d:' + i + '">' + A.star() + '</span>'; }).join('') + '</div>' +
@@ -443,8 +446,8 @@
       '<div class="row result-chips">' + (xp > 0 ? '<span class="chip chip-xp">+' + xp + ' XP</span>' : '') +
         (newBest ? '<span class="chip chip-best">Kỷ lục mới!</span>' : '') +
         (prevStars > stars ? '<span class="chip">Tốt nhất: ' + prevStars + ' sao</span>' : '') + '</div>' +
-      (EC.auth.isGuest() && Object.keys(prog.games).length >= 2 ? '<p><a class="btn btn-sm btn-ghost" href="#dang-ky">Lưu thành tựu của bé</a></p>' : '') +
-      (opt.extraHTML || '') + (opt.noWorld || /result-scene/.test(opt.extraHTML || '') ? '' : worldHTML) +
+      (EC.auth.isGuest() && Object.keys(prog.games).length >= 2 ? '<p><a class="btn btn-sm btn-ghost" href="#dang-ky">Lưu Phiếu bé ngoan</a></p>' : '') +
+      (opt.extraHTML || '') +
       '<table class="star-rule"><tr><td>' + EC.starsHTML(1) + '</td><td>dưới ' + S2.stars[0] + '%</td></tr><tr><td>' + EC.starsHTML(2) + '</td><td>từ ' + S2.stars[0] + '% đến dưới ' + S2.stars[1] + '%</td></tr><tr><td>' + EC.starsHTML(3) + '</td><td>từ ' + S2.stars[1] + '% trở lên</td></tr></table>' +
       '<div class="row result-actions"><button class="btn" type="button" id="r-again">Chơi lại</button>' +
         (next ? '<a class="btn c-' + z.color + '" href="#choi/' + next.id + '">' + esc(next.title) + ' ›</a>' : '') +

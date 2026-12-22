@@ -76,7 +76,7 @@
       '<h1 class="h2">Tạo hồ sơ nhà khám phá</h1>' +
       EC.mascotLine('Ba mẹ hoặc thầy cô giúp bé điền nhé. Chỉ cần vài thông tin thôi!', 'happy', 'reg-m') +
       '<form class="form stack" id="reg" novalidate>' +
-        field('Tên hiển thị *', '<input id="r-display" maxlength="30" autocomplete="nickname">', 'Biệt danh hiện trong hộ chiếu. Không cần dùng tên thật.') +
+        field('Tên hiển thị *', '<input id="r-display" maxlength="30" autocomplete="nickname">', 'Biệt danh hiện trong phiếu bé ngoan. Không cần dùng tên thật.') +
         field('Tên của bé (không bắt buộc)', '<input id="r-name" maxlength="40" autocomplete="off">', 'Chỉ in trên chứng nhận. Có thể để trống.') +
         field('Nhóm tuổi (không bắt buộc)', '<select id="r-age"><option value="">Không chọn</option>' + EC.AGE_GROUPS.map(function (a) { return '<option>' + esc(a) + '</option>'; }).join('') + '</select>') +
         '<div class="field"><span class="f-lbl">Ảnh đại diện</span>' + avatarPicker('r-av', 'besap', EC.AVATARS) + '</div>' +
@@ -102,58 +102,64 @@
         remember: $('#r-remember').checked, consent: $('#r-consent').checked, takeGuest: g ? g.checked : false
       });
       if (r.err) { $('#r-msg').textContent = r.err; S.play('bad'); var f = $('#' + IDS[r.field]); if (f) f.focus(); return; }
-      S.play('win'); EC.confetti(); EC.toast('Chào mừng ' + EC.auth.profile().displayName + '! Hộ chiếu đã sẵn sàng.');
+      S.play('win'); EC.confetti(); EC.toast('Chào mừng ' + EC.auth.profile().displayName + '! Phiếu bé ngoan đã sẵn sàng.');
       EC.checkUnlocks(); EC.go('ho-chieu');
     });
   }, 'Tạo hồ sơ');
 
-  /* ================= HỘ CHIẾU KHÁM PHÁ ================= */
+  /* ================= PHIẾU BÉ NGOAN (SỔ BÉ NGOAN) ================= */
+  function goodKidFlower(got) {
+    return '<svg class="pbn-flower' + (got ? ' lit' : '') + '" viewBox="0 0 80 80" aria-hidden="true">' +
+      [0, 72, 144, 216, 288].map(function (a) {
+        return '<ellipse cx="40" cy="18" rx="13" ry="18" fill="' + (got ? '#FF5E9C' : '#E7E0F6') + '" stroke="#2A1E5C" stroke-width="2.6" transform="rotate(' + a + ' 40 40)"/>';
+      }).join('') +
+      '<circle cx="40" cy="40" r="14" fill="' + (got ? '#FFD23F' : '#F4F1FA') + '" stroke="#2A1E5C" stroke-width="2.6"/>' +
+      (got ? '<circle cx="35.5" cy="38" r="2" fill="#2A1E5C"/><circle cx="44.5" cy="38" r="2" fill="#2A1E5C"/><path d="M35 43 Q40 48 45 43" fill="none" stroke="#2A1E5C" stroke-width="2.2" stroke-linecap="round"/>' : '') +
+      '</svg>';
+  }
+  EC.goodKidFlower = goodKidFlower;
   EC.route('ho-chieu', function (view) {
-    setTimeout(function () { var w = view.querySelector('.wrap'); if (w && !w.querySelector('.to-expo')) w.insertAdjacentHTML('afterbegin', '<a class="btn btn-big to-expo" href="#trien-lam">Triển lãm của bé</a>'); }, 0);
-    var prof = EC.auth.profile(), prog = P.data, T = EC.totals(), lv = EC.levelOf(prog.xp), zs = EC.zones(), st = P.stage(), S2 = EC.content().settings;
+    var prof = EC.auth.profile(), prog = P.data, T = EC.totals(), lv = EC.levelOf(prog.xp), zs = EC.zones(), st = P.stage();
     var theme = prof.theme && prog.rewards[prof.theme] ? prof.theme : 'kraft';
     view.innerHTML = '<section class="section"><div class="wrap stack" style="gap:20px">' +
-      (EC.auth.isGuest() ? '<div class="note pp-guestnote">Bé đang chơi thử, hộ chiếu lưu trên máy này. <a href="#dang-ky">Tạo hồ sơ</a> để giữ lại lâu dài.</div>' : '') +
-      EC.head({ title: 'Hộ chiếu của tôi', sc: '--c-dau-biec', side: '<div class="row"><a class="btn btn-sm btn-ghost" href="#ho-so">Hồ sơ</a><a class="btn btn-sm btn-ghost" href="#bo-suu-tap">Bộ sưu tập</a></div>' }) +
-      '<div class="passport pp-' + esc(theme) + '">' +
-        '<div class="pp-cover">' +
-          '<p class="pp-kicker">Hộ chiếu nhà khám phá</p><p class="pp-brand">ECOCRAYON</p>' + EC.avatarHTML(prof, 124) +
+      (EC.auth.isGuest() ? '<div class="note pp-guestnote">Bé đang chơi thử · <a href="#dang-ky">Tạo hồ sơ</a> để giữ Phiếu bé ngoan nhé!</div>' : '') +
+      EC.head({ title: '🌸 Phiếu Bé Ngoan', sc: '--c-den', side: '<div class="row"><a class="btn btn-sm" href="#trien-lam">🖼️ Triển lãm</a><a class="btn btn-sm btn-ghost" href="#bo-suu-tap">🎁 Bộ sưu tập</a><a class="btn btn-sm btn-ghost" href="#ho-so">Hồ sơ</a></div>' }) +
+      '<div class="passport pbn-book pp-' + esc(theme) + '">' +
+        '<div class="pp-cover pbn-cover">' +
+          '<div class="pbn-flowers" aria-label="' + T.badges + ' trên ' + zs.length + ' hoa bé ngoan">' + zs.map(function (z) { return goodKidFlower(!!prog.badges[z.id]); }).join('') + '</div>' +
+          '<p class="pp-brand">SỔ PHIẾU BÉ NGOAN</p>' + EC.avatarHTML(prof, 118) +
           '<h2 class="h2">' + esc(prof.displayName) + '</h2>' +
           '<p class="pp-level">Cấp ' + (lv.idx + 1) + ' · ' + esc(lv.name) + '</p>' +
-          '<div class="meter xp" role="progressbar" aria-label="Điểm kinh nghiệm tới cấp sau" aria-valuenow="' + lv.pct + '" aria-valuemin="0" aria-valuemax="100"><span style="width:' + lv.pct + '%"></span></div>' +
-          '<p class="small">' + prog.xp + ' XP' + (lv.next != null ? ' · còn ' + (lv.next - prog.xp) + ' XP để lên cấp ' + (lv.idx + 2) : ' · cấp cao nhất!') + '</p>' +
-          (prog.title ? '<p class="pp-title-tag">NHÀ KHÁM PHÁ ECOCRAYON</p>' : '') +
+          '<div class="meter xp" role="progressbar" aria-label="Điểm kinh nghiệm" aria-valuenow="' + lv.pct + '" aria-valuemin="0" aria-valuemax="100"><span style="width:' + lv.pct + '%"></span></div>' +
+          (prog.title ? '<p class="pp-title-tag">🌸 BÉ NGOAN ECOCRAYON 🌸</p>' : '') +
         '</div>' +
         '<div class="pp-stats">' +
-          '<div><b>' + prog.xp + '</b><span>Điểm kinh nghiệm</span></div>' +
-          '<div><b>' + T.stars + '<small>/' + T.starsMax + '</small></b><span>Sao thưởng</span></div>' +
-          '<div><b>' + T.badges + '<small>/' + T.zones + '</small></b><span>Huy hiệu</span></div>' +
-          '<div><b>' + T.zonesDone + '<small>/' + T.zones + '</small></b><span>Khu vực hoàn thành</span></div>' +
+          '<div><b>' + T.badges + '<small>/' + T.zones + '</small></b><span>🏅 Huy hiệu</span></div>' +
+          '<div><b>' + T.stars + '<small>/' + T.starsMax + '</small></b><span>⭐ Sao thưởng</span></div>' +
+          '<div><b>' + prog.xp + '</b><span>✨ Điểm XP</span></div>' +
+          '<div><b>' + T.games + '<small>/' + T.gamesTotal + '</small></b><span>🎮 Trò chơi</span></div>' +
         '</div>' +
-        '<div class="pp-page"><h3 class="h3">Huy hiệu</h3><div class="pp-badges">' + zs.map(function (z) {
+        '<div class="pp-page"><h3 class="h3">🏅 4 Huy hiệu của bé</h3><div class="pp-badges">' + zs.map(function (z) {
           var got = prog.badges[z.id];
           return '<a class="pp-badge' + (got ? ' got' : '') + '" href="#vung/' + z.id + '">' + A.medal(z.badge.icon, 'var(--t-' + z.color + ')', !!got) +
-            '<b>' + esc(z.badge.name) + '</b><span>' + (got ? 'Nhận ngày ' + EC.fmtDate(got) : esc(z.name) + ' · chưa mở khóa') + '</span></a>';
+            '<b>' + esc(z.badge.name) + '</b><span>' + (got ? '✓ ' + EC.fmtDate(got) : esc(z.name)) + '</span></a>';
         }).join('') + '</div></div>' +
-        '<div class="pp-page"><h3 class="h3">Tiến độ khám phá</h3>' +
-          '<ul class="pp-totals"><li><b>' + T.lessons + '/' + T.lessonsTotal + '</b> bài học đã xem</li><li><b>' + T.games + '/' + T.gamesTotal + '</b> trò chơi đã hoàn thành</li><li><b>' + T.challenges + '/' + T.challengesTotal + '</b> thử thách đã vượt qua</li><li><b>' + T.stars + '</b> sao đã đạt</li></ul>' +
+        '<div class="pp-page"><h3 class="h3">🗺️ Tiến độ 4 vùng đất</h3>' +
           '<div class="pp-zones">' + zs.map(function (z) {
             var s = EC.zoneStats(z);
             return '<a class="pp-zone c-' + z.color + '" href="#vung/' + z.id + '"><span class="pz-name">' + esc(z.name) + '</span><div class="meter"><span style="width:' + s.pct + '%"></span></div><span class="pz-pct">' + s.pct + '%</span></a>';
           }).join('') + '</div></div>' +
-        '<div class="pp-page pp-tree">' + A.tree(st) + '<div class="stack" style="gap:6px"><h3 class="h3">Cây của bé</h3><p class="big-stat">' + esc(EC.TREE[st].name) + '</p><p class="muted">' + esc(EC.TREE[st].say) + '</p>' +
-          (EC.TREE[st + 1] ? '<p class="small muted">Thêm ' + (EC.TREE[st + 1].xp - prog.xp) + ' XP nữa cây sẽ thành ' + esc(EC.TREE[st + 1].name.toLowerCase()) + '.</p>' : '') + '</div></div>' +
-        '<div class="pp-page pp-final' + (prog.title ? ' got' : '') + '"><p class="eyebrow">Danh hiệu cuối cùng</p><h3 class="h2">NHÀ KHÁM PHÁ ECOCRAYON</h3>' +
+        '<div class="pp-page pp-tree">' + A.tree(st) + '<div class="stack" style="gap:6px"><h3 class="h3">🌱 Cây của bé</h3><p class="big-stat">' + esc(EC.TREE[st].name) + '</p><p class="muted">' + esc(EC.TREE[st].say) + '</p></div></div>' +
+        '<div class="pp-page pp-final' + (prog.title ? ' got' : '') + '"><h3 class="h2">🏆 NHÀ KHÁM PHÁ ECOCRAYON</h3>' +
           (prog.title
-            ? '<p>Bé đã hoàn thành cả ' + zs.length + ' vùng đất ngày ' + EC.fmtDate(prog.title) + '. Chúc mừng!</p><div class="row"><button class="btn c-nghe" type="button" id="cert-dl">Tải chứng nhận</button><button class="btn btn-ghost" type="button" id="cert-print">In chứng nhận</button></div>'
-            : '<p>Nhận đủ ' + zs.length + ' huy hiệu (hoàn thành trò chơi và vượt qua thử thách cuối của mỗi vùng đất) để nhận danh hiệu và chứng nhận điện tử.</p><ul class="checklist">' + zs.map(function (z) { return '<li class="' + (prog.badges[z.id] ? 'ok' : '') + '">' + esc(z.badge.name) + ' – ' + esc(z.name) + '</li>'; }).join('') + '</ul>') +
+            ? '<p>Chúc mừng bé nhận đủ ' + zs.length + ' huy hiệu!</p><div class="row"><button class="btn c-nghe" type="button" id="cert-dl">Tải giấy khen</button><button class="btn btn-ghost" type="button" id="cert-print">In giấy khen</button></div>'
+            : '<p>Hoàn thành 4 vùng đất để nhận đủ 4 huy hiệu & giấy khen!</p>') +
         '</div>' +
       '</div>' +
-      '<p class="small muted">Thử thách tổng kết cần đạt từ ' + S2.badgeChallengeStars + ' sao (' + S2.stars[0] + '%) để được tính là vượt qua.</p>' +
       '</div></section>';
     if (prog.title) { EC.certificate(certName()).then(function (c) { var b = $('#cert-dl'); if (!b) return; var i = new Image(); i.className = 'cert-preview'; i.alt = 'Xem trước giấy chứng nhận'; i.src = c.toDataURL('image/jpeg', 0.85); b.parentNode.parentNode.insertBefore(i, b.parentNode); }); }
     if (prog.title) { $('#cert-dl').addEventListener('click', downloadCert); $('#cert-print').addEventListener('click', printCert); }
-  }, 'Hộ chiếu của tôi');
+  }, 'Phiếu bé ngoan');
 
   /* ---------- Chứng nhận NHÀ KHÁM PHÁ ECOCRAYON ---------- */
   function certName() { var p = EC.auth.profile(); return p.playerName || p.displayName || ''; }
@@ -176,7 +182,7 @@
       var chars = ownedChars(prog), frames = EC.content().rewards.filter(function (r) { return r.kind === 'frame'; }), themes = EC.content().rewards.filter(function (r) { return r.kind === 'theme'; });
       var lockedChars = EC.content().rewards.filter(function (r) { return r.kind === 'char' && !prog.rewards[r.id]; }).map(function (r) { return { id: r.art, name: r.name.replace(/^Nhân vật /, ''), how: EC.ruleText(r.rule) }; });
       view.innerHTML = '<section class="section"><div class="wrap stack" style="gap:20px">' +
-        EC.head({ title: 'Hồ sơ của ' + esc(prof.displayName), sc: '--c-ca-rot', side: '<div class="row"><a class="btn btn-sm" href="#ho-chieu">Hộ chiếu</a><button class="btn btn-sm btn-ghost" type="button" data-logout>Đăng xuất</button></div>' }) +
+        EC.head({ title: 'Hồ sơ của ' + esc(prof.displayName), sc: '--c-ca-rot', side: '<div class="row"><a class="btn btn-sm" href="#ho-chieu">🌸 Phiếu bé ngoan</a><button class="btn btn-sm btn-ghost" type="button" data-logout>Đăng xuất</button></div>' }) +
         '<div class="profile-grid">' +
           '<div class="sheet stack prof-card">' + EC.avatarHTML(prof, 110) +
             '<h2 class="h3">' + esc(prof.displayName) + '</h2>' +
@@ -201,7 +207,7 @@
           '<div class="field"><span class="f-lbl">Ảnh đại diện</span>' + avatarPicker('p-av', prof.avatar || 'besap', EC.AVATARS.concat(chars), lockedChars) + '</div>' +
           '<div class="field"><span class="f-lbl">Khung ảnh</span><div class="avpick" id="p-frame" role="radiogroup" aria-label="Khung ảnh"><button type="button" role="radio" class="avopt" data-v="" aria-checked="' + !prof.frame + '">' + EC.avatarHTML({ avatar: prof.avatar }, 56) + '<span>Không khung</span></button>' +
             frames.map(function (r) { var ok = !!prog.rewards[r.id]; return ok ? '<button type="button" role="radio" class="avopt" data-v="' + r.id + '" aria-checked="' + (prof.frame === r.id) + '">' + EC.avatarHTML({ avatar: prof.avatar, frame: r.id }, 56) + '<span>' + esc(r.name) + '</span></button>' : '<span class="avopt locked" title="' + esc(EC.ruleText(r.rule)) + '">' + EC.avatarHTML({ avatar: prof.avatar, frame: r.id }, 56) + '<span>' + esc(r.name) + '</span></span>'; }).join('') + '</div></div>' +
-          '<div class="field"><span class="f-lbl">Trang trí hộ chiếu</span><div class="avpick" id="p-theme" role="radiogroup" aria-label="Trang trí hộ chiếu"><button type="button" role="radio" class="avopt" data-v="" aria-checked="' + !prof.theme + '"><span class="rw-art rw-theme pp-kraft">' + A.thing('i-passport') + '</span><span>Giấy kraft</span></button>' +
+          '<div class="field"><span class="f-lbl">Trang trí phiếu bé ngoan</span><div class="avpick" id="p-theme" role="radiogroup" aria-label="Trang trí phiếu bé ngoan"><button type="button" role="radio" class="avopt" data-v="" aria-checked="' + !prof.theme + '"><span class="rw-art rw-theme pp-kraft">' + A.thing('i-passport') + '</span><span>Giấy kraft</span></button>' +
             themes.map(function (r) { var ok = !!prog.rewards[r.id]; return ok ? '<button type="button" role="radio" class="avopt" data-v="' + r.id + '" aria-checked="' + (prof.theme === r.id) + '">' + EC.rewardArt(r) + '<span>' + esc(r.name) + '</span></button>' : '<span class="avopt locked" title="' + esc(EC.ruleText(r.rule)) + '">' + EC.rewardArt(r) + '<span>' + esc(r.name) + '</span></span>'; }).join('') + '</div></div>' +
           '<p class="small muted">Nhân vật, khung ảnh và trang trí mới mở khóa khi bé chơi. Rê chuột vào món bị khóa để xem cách mở.</p>' +
           '<p class="form-msg" id="p-msg" role="alert"></p><div class="row"><button class="btn" type="submit">Lưu</button><button class="btn btn-ghost" type="button" id="p-cancel">Hủy</button></div></form>' : '') +
@@ -321,7 +327,7 @@
           }).join('') + '</div>';
       },
       'vat-pham': function (box) {
-        var KIND = { char: 'Nhân vật hoạt hình', frame: 'Khung ảnh đại diện', theme: 'Trang trí hộ chiếu', deco: 'Trang trí bản đồ thế giới ECOCRAYON' };
+        var KIND = { char: 'Nhân vật hoạt hình', frame: 'Khung ảnh đại diện', theme: 'Trang trí phiếu bé ngoan', deco: 'Trang trí bản đồ thế giới ECOCRAYON' };
         box.innerHTML = Object.keys(KIND).map(function (k) {
           var list = C.rewards.filter(function (r) { return r.kind === k; }); if (!list.length) return '';
           return '<h2 class="h3" style="margin:18px 0 10px">' + KIND[k] + '</h2><div class="itemgrid">' + list.map(function (r) {

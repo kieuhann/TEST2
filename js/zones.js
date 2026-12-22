@@ -33,7 +33,7 @@ EC.AGE_GROUPS = ['Dưới 5 tuổi', '5–6 tuổi', '6–8 tuổi', '8–11 tu�
   function mc(q, a, ex, extra) { var o = { q: q, a: a, ok: 0, ex: ex || '' }; if (extra) for (var k in extra) o[k] = extra[k]; return o; }
 
   EC.DEFAULT_CONTENT = {
-    v: 4,
+    v: 5,
     settings: {
       stars: [40, 70],          /* % để đạt 2 sao và 3 sao (dưới mức đầu là 1 sao) — để thấp cho bé nhỏ */
       xpLesson: 5,              /* XP khi xem một bài học lần đầu */
@@ -61,7 +61,7 @@ EC.AGE_GROUPS = ['Dưới 5 tuổi', '5–6 tuổi', '6–8 tuổi', '8–11 tu�
         learn: ['Màu sắc trong tự nhiên', 'Màu của rau củ, hoa lá', 'Màu sáp làm từ thực vật'],
         hello: 'Chào bé! Mình là Mầm Xanh. Cùng mình tìm lại màu cho khu vườn nhé!',
         story: ['Gió xám cuốn mất màu của khu vườn!', 'Bé giúp Mầm Xanh nhé!'],
-        badge: { name: 'Nhà thám hiểm thiên nhiên', icon: 'b-rainbow' },
+        badge: { name: 'Nhà sáng tạo sắc màu', icon: 'b-rainbow' },
         lessons: [
           { id: 'sm1', title: 'Màu sắc quanh bé', vis: ['sky', 'leaf', 'sunflower', 'tomato'],
             text: 'Trời xanh, lá xanh, hoa vàng, cà chua đỏ.',
@@ -136,7 +136,7 @@ EC.AGE_GROUPS = ['Dưới 5 tuổi', '5–6 tuổi', '6–8 tuổi', '8–11 tu�
         learn: ['Màu cơ bản, màu nóng và màu lạnh', 'Pha màu, sắc độ đậm nhạt', 'Vẽ tranh thật đẹp'],
         hello: 'Xin chào trợ lý nhí! Ta là Giáo sư ECO. Hôm nay mình cùng pha màu nhé!',
         story: ['Bình thần kỳ đã tắt cầu vồng.', 'Bé làm trợ lý của Giáo sư nhé!'],
-        badge: { name: 'Nhà khoa học màu sắc', icon: 'b-beaker' },
+        badge: { name: 'Nhà khoa học nhí', icon: 'b-beaker' },
         lessons: [
           { id: 'pt1', title: 'Ba màu cơ bản', vis: 'primaries',
             text: 'Đỏ, vàng, xanh dương là ba màu cơ bản.',
@@ -264,7 +264,7 @@ EC.AGE_GROUPS = ['Dưới 5 tuổi', '5–6 tuổi', '6–8 tuổi', '8–11 tu�
         learn: ['Cây xanh, động vật, hệ sinh thái', 'Nguồn nước và ô nhiễm', 'Tiết kiệm năng lượng'],
         hello: 'Chào bé! Mình là Trái Đất. Cùng mình làm cho hành tinh xanh hơn nhé!',
         story: ['Biển có rác, rừng thiếu cây.', 'Bé cứu Trái Đất nhé!'],
-        badge: { name: 'Sứ giả bảo vệ Trái Đất', icon: 'earth' },
+        badge: { name: 'Người bạn thiên nhiên', icon: 'earth' },
         lessons: [
           { id: 'ht1', title: 'Trái Đất của mình', vis: ['earth'],
             text: 'Trái Đất là nhà chung.',
@@ -345,9 +345,9 @@ EC.AGE_GROUPS = ['Dưới 5 tuổi', '5–6 tuổi', '6–8 tuổi', '8–11 tu�
       { id: 'khung-sao', kind: 'frame', art: 'b-star', name: 'Khung ngôi sao', rule: { t: 'stars', n: 20 } },
       { id: 'khung-cau-vong', kind: 'frame', art: 'b-rainbow', name: 'Khung cầu vồng', rule: { t: 'level', n: 3 } },
       { id: 'khung-vang', kind: 'frame', art: 'i-passport', name: 'Khung vàng Nhà khám phá', rule: { t: 'title' } },
-      { id: 'ho-chieu-bien', kind: 'theme', art: 'wave', name: 'Hộ chiếu Biển xanh', rule: { t: 'level', n: 2 } },
-      { id: 'ho-chieu-rung', kind: 'theme', art: 'tree', name: 'Hộ chiếu Rừng xanh', rule: { t: 'badges', n: 2 } },
-      { id: 'ho-chieu-cau-vong', kind: 'theme', art: 'b-rainbow', name: 'Hộ chiếu Cầu vồng', rule: { t: 'level', n: 4 } },
+      { id: 'ho-chieu-bien', kind: 'theme', art: 'wave', name: 'Phiếu bé ngoan Biển xanh', rule: { t: 'level', n: 2 } },
+      { id: 'ho-chieu-rung', kind: 'theme', art: 'tree', name: 'Phiếu bé ngoan Rừng xanh', rule: { t: 'badges', n: 2 } },
+      { id: 'ho-chieu-cau-vong', kind: 'theme', art: 'b-rainbow', name: 'Phiếu bé ngoan Cầu vồng', rule: { t: 'level', n: 4 } },
       { id: 'deco-cau-vong', kind: 'deco', art: 'b-rainbow', name: 'Cầu vồng trên bản đồ', rule: { t: 'game', id: 'truy-tim-sac-mau' } },
       { id: 'deco-khinh-khi-cau', kind: 'deco', art: 'b-star', name: 'Khinh khí cầu trên bản đồ', rule: { t: 'stars', n: 12 } },
       { id: 'deco-coi-xay-gio', kind: 'deco', art: 'factory', name: 'Cối xay gió trên bản đồ', rule: { t: 'game', id: 'doi-quan-tai-che' } },

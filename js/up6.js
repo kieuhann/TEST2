@@ -21,9 +21,9 @@
      5. GIỌNG ĐỌC
      ===================================================================== */
   var STYLES = {
-    co: { name: 'Cô giáo', ico: '👩‍🏫', pitch: 1.08, rate: 0.92 },
-    be: { name: 'Bạn nhỏ', ico: '🧒', pitch: 1.3, rate: 0.98 },
-    cham: { name: 'Chậm rãi', ico: '🐢', pitch: 1.12, rate: 0.78 }
+    co: { name: 'Cô giáo', ico: '👩‍🏫', pitch: 1.03, rate: 0.92 },
+    be: { name: 'Bạn nhỏ', ico: '🧒', pitch: 1.16, rate: 0.96 },
+    cham: { name: 'Chậm rãi', ico: '🐢', pitch: 1.02, rate: 0.80 }
   };
   function style() { return STYLES[store.get('voice-style', 'co')] || STYLES.co; }
   /* chỉnh từng câu trước khi máy đọc: cao độ theo kiểu giọng, câu hỏi lên giọng, câu cảm vui hơn */
@@ -32,8 +32,10 @@
     synth.speak = function (u) {
       try {
         var st = style(), t = (u.text || '').trim(), slow = EC.voiceRate ? EC.voiceRate() / 0.92 : 1;
-        u.rate = Math.max(0.6, Math.min(1.2, st.rate * slow * (t.length < 14 ? 0.94 : 1)));
-        u.pitch = Math.min(1.6, st.pitch + (/\?$/.test(t) ? 0.1 : /!$/.test(t) ? 0.06 : 0));
+        if (!/^en/i.test(u.lang || '')) {
+          u.rate = Math.max(0.65, Math.min(1.12, st.rate * slow * (t.length < 14 ? 0.95 : 1)));
+          u.pitch = Math.min(1.25, st.pitch + (/\?$/.test(t) ? 0.06 : /!$/.test(t) ? 0.04 : 0));
+        }
         u.volume = 1;
       } catch (e) { /* bỏ qua */ }
       rawSpeak(u);
@@ -207,9 +209,11 @@
     color: { t: 'Bạn bút màu', s: [['🖼️', 'Xem tranh từng bước'], ['▶', 'Bấm Xem từng bước'], ['🧩', 'Bé tự xếp tranh']] },
     colors: { t: '7 bạn bút màu', s: [['👆', 'Chạm một bạn bút'], ['🖼️', 'Xem bút làm từ gì']] },
     studio: { t: 'Tô màu', s: [['🖼️', 'Chọn tranh'], ['🎨', 'Chọn màu'], ['👆', 'Chạm vào tranh để tô'], ['✨', 'Bí? Bấm Gợi ý']] },
-    passport: { t: 'Hộ chiếu', s: [['🏅', 'Huy hiệu của bé'], ['⭐', 'Sao và điểm']] },
-    films: { t: 'Phim', s: [['▶', 'Bấm xem phim'], ['🤔', 'Chọn cách làm đúng']] },
-    games: { t: 'Trò chơi', s: [['👆', 'Chạm trò bé thích'], ['⭐', 'Chơi tốt được 3 sao']] }
+    passport: { t: 'Phiếu bé ngoan', s: [['🌸', 'Hoa bé ngoan & 4 huy hiệu'], ['⭐', 'Sao và điểm của bé']] },
+    school: { t: 'Trường học 3D', s: [['🚪', 'Chạm cửa để vào trường'], ['🏫', 'Chọn 1 trong 4 lớp học'], ['✨', 'Học xong đến vùng khám phá']] },
+    english: { t: 'Tiếng Anh rau củ', s: [['🔊', 'Nghe đọc tiếng Anh'], ['🥕', 'Chạm đúng rau củ quả']] },
+    films: { t: 'Rạp phim nhỏ', s: [['▶', 'Bấm xem phim'], ['🤔', 'Chọn cách làm đúng']] },
+    games: { t: 'Trò chơi', s: [['👆', 'Chọn mục trò bé thích'], ['⭐', 'Chơi tốt được 3 sao']] }
   };
   var GT = {
     hunt: [['👀', 'Xem màu cần tìm'], ['👆', 'Chạm đồ vật cùng màu']],
@@ -248,7 +252,9 @@
     if (r === 'vuon-mau') return 'colors';
     if (/^mau-/.test(r)) return 'color';
     if (head === 'to-mau') return 'studio';
-    if (head === 'ho-chieu') return 'passport';
+    if (head === 'ho-chieu' || head === 'phieu-be-ngoan' || head === 'so-be-ngoan') return 'passport';
+    if (head === 'truong-hoc') return 'school';
+    if (head === 'tieng-anh') return 'english';
     if (head === 'phim' || head === 'bai-hoc') return head === 'phim' ? 'films' : null;
     return null;
   }
@@ -501,30 +507,53 @@
   /* =====================================================================
      6. MENU GỌN, ÍT CHỮ
      ===================================================================== */
-  var NAV = [['#trang-chu', 'home', '🏠', 'Nhà'], ['#kham-pha', 'khampha', '🗺️', 'Khám phá'], ['#tro-choi', 'choi', '🎮', 'Trò chơi'], ['#to-mau', 'tomau', '🎨', 'Tô màu'], ['#ho-chieu', 'hochieu', '🏅', 'Hộ chiếu']];
+  var NAV = [
+    ['#trang-chu', 'home', '🏠', 'Nhà'],
+    ['#truong-hoc', 'truonghoc', '🏫', 'Trường học'],
+    ['#kham-pha', 'khampha', '🗺️', '4 Vùng'],
+    ['#tro-choi', 'choi', '🎮', 'Trò chơi'],
+    ['#tieng-anh', 'tienganh', '🍎', 'Tiếng Anh'],
+    ['#ho-chieu', 'hochieu', '🌸', 'Phiếu bé ngoan']
+  ];
   function simplifyChrome() {
     var nav = $('.mainnav');
     if (nav) nav.innerHTML = NAV.map(function (n) { return '<a href="' + n[0] + '" data-nav="' + n[1] + '"><span class="n6-ico" aria-hidden="true">' + n[2] + '</span>' + n[3] + '</a>'; }).join('');
     var dr = $('.drawer-panel');
     if (dr) {
       var acc = $('#drawer-account', dr);
-      var kids = [['#trang-chu', '🏠', 'Nhà'], ['#kham-pha', '🗺️', 'Khám phá'], ['#tro-choi', '🎮', 'Trò chơi'], ['#bai-hoc', '📺', 'Phim, bài học'], ['#to-mau', '🎨', 'Tô màu'], ['#vuon-mau', '🖍️', '7 bạn bút'], ['#ho-chieu', '🏅', 'Hộ chiếu'], ['#trien-lam', '🖼️', 'Triển lãm']];
-      var big = ['#ve-ecocrayon', 'Giới thiệu ECOCRAYON'], adults = [['#phu-huynh', 'Phụ huynh & giáo viên'], ['#huong-dan', 'Hướng dẫn đầy đủ'], ['#ho-so', 'Âm thanh và giọng đọc', 1], ['#bo-suu-tap', 'Bộ sưu tập'], ['#thu-thach', 'Thử thách xanh ở nhà'], ['#tai-che', 'Góc tái chế'], ['#phim', 'Phim tình huống'], big, ['#ma-qr', 'In mã QR'], ['#thu-am', 'Thu giọng đọc'], ['#quan-tri', 'Quản trị']];
+      var kids = [
+        ['#trang-chu', '🏠', 'Nhà'],
+        ['#truong-hoc', '🏫', 'Trường học 3D'],
+        ['#kham-pha', '🗺️', '4 Vùng khám phá'],
+        ['#tro-choi', '🎮', 'Trò chơi'],
+        ['#tieng-anh', '🍎', 'Tiếng Anh rau củ'],
+        ['#phim', '🎬', 'Rạp phim nhỏ'],
+        ['#to-mau', '🎨', 'Tô màu'],
+        ['#trien-lam', '🖼️', 'Triển lãm'],
+        ['#vuon-mau', '🖍️', '7 bạn bút'],
+        ['#ho-chieu', '🌸', 'Phiếu bé ngoan']
+      ];
+      var big = ['#ve-ecocrayon', 'Giới thiệu ECOCRAYON'], adults = [['#phu-huynh', 'Phụ huynh & giáo viên'], ['#huong-dan', 'Hướng dẫn đầy đủ'], ['#ho-so', 'Âm thanh và giọng đọc', 1], ['#bo-suu-tap', 'Bộ sưu tập'], ['#thu-thach', 'Thử thách xanh ở nhà'], ['#tai-che', 'Góc tái chế'], big, ['#ma-qr', 'In mã QR'], ['#thu-am', 'Thu giọng đọc'], ['#quan-tri', 'Quản trị']];
       dr.innerHTML = '<div class="d6-grid">' + kids.map(function (k) { return '<a class="d6-tile" href="' + k[0] + '"><span>' + k[1] + '</span>' + k[2] + '</a>'; }).join('') + '</div>' +
         '<details class="d6-adult"><summary>👪 Dành cho người lớn</summary>' + adults.map(function (a) { return '<a href="' + a[0] + '"' + (a[2] ? ' data-sound' : '') + '>' + esc(a[1]) + '</a>'; }).join('') + '</details>';
       if (acc) dr.appendChild(acc);
     }
-    var tb = $('.tabbar a[data-nav="khampha"] .tb-lbl'); if (tb) tb.textContent = 'Khám phá';
+    var tb = $('.tabbar a[data-nav="khampha"] .tb-lbl'); if (tb) tb.textContent = '4 Vùng';
     var tbh = $('.tabbar a[data-nav="home"] .tb-lbl'); if (tbh) tbh.textContent = 'Nhà';
-    /* chân trang: một dòng */
+    var tbp = $('.tabbar a[data-nav="hochieu"] .tb-lbl'); if (tbp) tbp.textContent = 'Bé ngoan';
     var foot = $('.foot-in');
     if (foot) foot.innerHTML = '<p class="f6">🖍️ <b>ECOCRAYON</b> · Tô màu thiên nhiên · <a href="#phu-huynh">Người lớn</a> · <a href="#huong-dan">Hướng dẫn</a> · <a href="#bao-mat">Bảo mật</a></p><p class="f6 small">Bút sáp để vẽ, không ăn được. Dữ liệu của bé chỉ lưu trên máy này.</p>';
   }
-  /* tô màu nằm trong nhóm "Tô màu" của menu trên */
   function markNav() {
     var r = route(), head = r.split('/')[0];
     $$('.mainnav a').forEach(function (a) {
-      var n = a.getAttribute('data-nav'), on = n === 'tomau' ? head === 'to-mau' : n === 'choi' ? (head === 'choi' || head === 'tro-choi') : n === 'khampha' ? (['kham-pha', 'vung', 'vuon-mau', 'bai-hoc', 'phim'].indexOf(head) >= 0 || /^mau-/.test(r)) : n === 'home' ? r === 'trang-chu' : n === 'hochieu' ? ['ho-chieu', 'bo-suu-tap'].indexOf(head) >= 0 : false;
+      var n = a.getAttribute('data-nav'), on =
+        n === 'truonghoc' ? head === 'truong-hoc' :
+        n === 'tienganh' ? head === 'tieng-anh' :
+        n === 'choi' ? (head === 'choi' || head === 'tro-choi' || head === 'to-mau') :
+        n === 'khampha' ? (['kham-pha', 'vung', 'vuon-mau', 'bai-hoc', 'phim'].indexOf(head) >= 0 || /^mau-/.test(r)) :
+        n === 'home' ? r === 'trang-chu' :
+        n === 'hochieu' ? ['ho-chieu', 'phieu-be-ngoan', 'so-be-ngoan', 'bo-suu-tap', 'trien-lam'].indexOf(head) >= 0 : false;
       a.classList.toggle('on', on);
     });
   }

@@ -442,7 +442,7 @@
 
   EC.route('to-mau', function (view) {
     view.innerHTML = '<section class="section"><div class="wrap">' +
-      EC.head({ title: 'Tô màu tự do', lead: 'Vẽ bằng bút chì, tô bằng sáp. Có sáp đen và sáp trắng.', sc: '--c-nghe', side: '<a class="btn btn-sm btn-ghost" href="#bo-suu-tap">Bộ sưu tập</a>' }) +
+      EC.head({ title: '🎨 Xưởng Tô Màu', sc: '--c-nghe', side: '<div class="row"><a class="btn btn-sm" href="#trien-lam">🖼️ Triển lãm của bé</a><a class="btn btn-sm btn-ghost" href="#choi/cong-thuc-mau-sap">🖍️ Tạo cây sáp</a></div>' }) +
       '<div id="studio-host"></div></div></section>';
     EC.mountStudio($('#studio-host', view), {});
   }, 'Tô màu');
