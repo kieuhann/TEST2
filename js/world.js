@@ -307,15 +307,38 @@
         }).join('') + '</div>' +
       '</div></section>' +
 
-      /* 3. BƯỚC 2: HOẠT ĐỘNG THỰC HÀNH (TRÒ CHƠI CỦA VÙNG) */
-      '<section class="section-tight c-' + z.color + '"><div class="wrap">' +
-        EC.head({ title: '🎮 Bước 2: Trò chơi thực hành', sc: '--c', side: '<span class="score">' + s.gamesDone + '/' + s.gamesTotal + ' trò</span>' }) +
+      /* 3. BƯỚC 2: HOẠT ĐỘNG THỰC HÀNH (TRÒ CHƠI CỦA VÙNG + HOẠT ĐỘNG ĐẶC TRƯNG ĐƯỢC TÍCH HỢP) */
+      '<section class="section-tight c-' + z.color + '"><div class="wrap stack" style="gap:16px">' +
+        EC.head({ title: '🎮 Bước 2: Hoạt động thực hành', sc: '--c', side: '<span class="score">' + s.gamesDone + '/' + s.gamesTotal + ' trò</span>' }) +
         '<div class="gamecards">' + games.map(function (g) {
           var r = prog.games[g.id];
           return '<a class="gamecard c-' + z.color + '" href="#choi/' + g.id + '"><div class="gc-art">' + EC.pic(g.icon || 'b-quiz') + '</div><div style="min-width:0"><h3>' + esc(g.title) + '</h3><p>' + esc(g.desc) + '</p>' +
             '<div class="row gc-meta">' + EC.starsHTML(r ? r.stars : 0) + '</div></div></a>';
-        }).join('') + '</div>' +
+        }).join('') +
+        (z.id === 'sac-mau'
+          ? '<a class="gamecard c-den" href="#to-mau"><div class="gc-art">' + A.thing('b-crayon') + '</div><div style="min-width:0"><h3>🎨 Xưởng tô màu</h3><p>Chọn tranh, màu sắc và tự do sáng tạo</p><div class="row gc-meta"><span class="chip">Vẽ tự do</span></div></div></a>' +
+            '<a class="gamecard c-nghe" href="#ghep-cap"><div class="gc-art">' + A.thing('b-cards') + '</div><div style="min-width:0"><h3>🃏 Ghép cặp màu</h3><p>Tìm và ghép những màu sắc giống nhau</p><div class="row gc-meta"><span class="chip">Trí nhớ màu</span></div></div></a>'
+          : '') +
+        (z.id === 'phep-thuat'
+          ? '<a class="gamecard c-ca-rot" href="#pha-mau"><div class="gc-art">' + A.thing('b-bowl') + '</div><div style="min-width:0"><h3>🧪 Bếp pha màu</h3><p>Kết hợp màu sắc &amp; tìm hiểu màu rau củ</p><div class="row gc-meta"><span class="chip">Pha màu rau củ</span></div></div></a>'
+          : '') +
+        (z.id === 'tai-che'
+          ? '<a class="gamecard c-la-dua" href="#phan-loai"><div class="gc-art">' + A.bin(EC.BINS[0]) + '</div><div style="min-width:0"><h3>♻️ Phân loại rác nhanh</h3><p>Kéo thả rác vào đúng thùng phân loại</p><div class="row gc-meta"><span class="chip">Kéo thả nhanh</span></div></div></a>'
+          : '') +
+        (z.id === 'hanh-tinh'
+          ? '<a class="gamecard c-la-dua" href="#vuon-xanh"><div class="gc-art">' + A.thing('sprout') + '</div><div style="min-width:0"><h3>🌱 Vườn rau củ của bé</h3><p>Gieo hạt, tưới nước, quan sát &amp; thu hoạch</p><div class="row gc-meta"><span class="chip">Trồng &amp; thu hoạch</span></div></div></a>'
+          : '') +
+        '</div>' +
       '</div></section>' +
+
+      /* KHU TRƯNG BÀY THÀNH QUẢ: TRIỂN LÃM CỦA BÉ (chỉ nằm trong Vương quốc sắc màu, KHÔNG phải trò chơi) */
+      (z.id === 'sac-mau'
+        ? '<section class="section-tight c-sac-mau"><div class="wrap"><div class="sheet z-expo-box">' +
+            '<div class="z-expo-head"><div><span class="chip">🖼️ KHU TRƯNG BÀY THÀNH QUẢ</span><h2 class="h3" style="margin-top:6px">Triển lãm của bé</h2><p class="small muted" style="margin:4px 0 0">Nơi trưng bày những bức tranh đã tô và cây sáp sáng tạo bé hoàn thành.</p></div>' +
+              '<div class="row"><a class="btn btn-sm" href="#to-mau">🎨 Tô thêm tranh</a><a class="btn btn-sm btn-ghost" href="#trien-lam">Mở toàn bộ Triển lãm ➜</a></div></div>' +
+            '<div class="z-expo-grid" id="z-expo-preview"><p class="small muted">Đang mở tranh của bé…</p></div>' +
+          '</div></div></section>'
+        : '') +
 
       /* 4. BƯỚC 3: HOẠT ĐỘNG CHÍNH & NHẬN HUY HIỆU SỔ BÉ NGOAN */
       '<section class="section c-' + z.color + '"><div class="wrap stack" style="gap:18px">' +
@@ -335,6 +358,23 @@
         '</div>' +
         (others.length ? '<nav class="row other-zones" aria-label="Vùng đất khác"><span class="small muted">Khám phá vùng khác:</span>' + others.map(function (o) { return '<a class="chip c-' + o.color + '" href="#vung/' + o.id + '">' + esc(o.name) + '</a>'; }).join('') + '</nav>' : '') +
       '</div></section>';
+    if (z.id === 'sac-mau') {
+      var expoBox = $('#z-expo-preview', view);
+      if (expoBox) {
+        EC.gallery.list(EC.auth.pid()).then(function (L) {
+          if (!expoBox.isConnected) return;
+          var crayons = (P.data.myCrayons || []).slice(-2).reverse();
+          var html = '';
+          L.slice(0, 4).forEach(function (a) {
+            html += '<a class="z-expo-item" href="#trien-lam"><img src="' + esc(a.thumb || a.img) + '" alt="' + esc(a.title) + '"><span>' + esc(a.title) + '</span></a>';
+          });
+          crayons.forEach(function (c) {
+            html += '<a class="z-expo-item z-expo-c" href="#trien-lam">' + EC.crayonDesign(c, 'ex-mini') + '<span>' + esc(c.name) + '</span></a>';
+          });
+          expoBox.innerHTML = html || '<a class="z-expo-empty" href="#to-mau">' + A.thing('b-crayon') + '<span>Chưa có tranh nào — bấm vào đây để tô bức tranh đầu tiên trưng bày nhé!</span></a>';
+        });
+      }
+    }
     if (first) showUnlock(z);
     V.autoSay(z.hello);
   }, function (n, zid) { var z = EC.zoneById(zid); return z ? z.name : 'Vùng đất'; });

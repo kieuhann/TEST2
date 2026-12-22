@@ -317,11 +317,11 @@
         }).join('') + '</div>' +
       '</div></section>' +
 
-      /* 4. LỐI VÀO NHANH GỌN GÀNG */
+      /* 4. LỐI VÀO NHANH: THẾ GIỚI TIẾNG ANH, SỔ BÉ NGOAN & 7 BẠN BÚT SÁP */
       '<section class="section-tight"><div class="wrap">' +
         '<div class="home-quick">' +
-          '<a class="hq-card hq1" href="#tro-choi"><span class="hq-ico">🎮</span><div><b>Trò chơi &amp; Tiếng Anh</b><span>16 trò chơi, tô màu và từ vựng rau củ</span></div></a>' +
-          '<a class="hq-card hq2" href="#so-be-ngoan"><span class="hq-ico">🌸</span><div><b>Sổ Bé Ngoan (' + T.badges + '/4)</b><span>Lưu 4 huy hiệu, sao thưởng &amp; triển lãm</span></div></a>' +
+          '<a class="hq-card hq1" href="#tieng-anh"><span class="hq-ico">🌍</span><div><b>ENGLISH WORLD – Thế giới tiếng Anh</b><span>6 hoạt động học tiếng Anh vui nhộn qua hình &amp; âm thanh</span></div></a>' +
+          '<a class="hq-card hq2" href="#so-be-ngoan"><span class="hq-ico">🌸</span><div><b>Sổ Bé Ngoan (' + T.badges + '/4)</b><span>Lưu 4 huy hiệu, sao thưởng &amp; tiến trình của bé</span></div></a>' +
           '<a class="hq-card hq3" href="#vuon-mau"><span class="hq-ico">🖍️</span><div><b>7 Bạn Bút Sáp Thiên Nhiên</b><span>Khám phá màu sắc từ rau củ quanh bé</span></div></a>' +
         '</div>' +
       '</div></section>';

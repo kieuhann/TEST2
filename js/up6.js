@@ -211,7 +211,7 @@
     studio: { t: 'Tô màu', s: [['🖼️', 'Chọn tranh'], ['🎨', 'Chọn màu'], ['👆', 'Chạm vào tranh để tô'], ['✨', 'Bí? Bấm Gợi ý']] },
     passport: { t: 'Sổ Bé Ngoan', s: [['🌸', '4 huy hiệu của 4 vùng đất'], ['⭐', 'Sao thưởng & tiến trình của bé']] },
     school: { t: 'Trường học 3D', s: [['🚪', 'Chạm cửa để vào trường'], ['🏫', 'Chọn 1 trong 4 lớp học'], ['✨', 'Học xong đến vùng khám phá']] },
-    english: { t: 'Tiếng Anh rau củ', s: [['🔊', 'Nghe đọc tiếng Anh'], ['🥕', 'Chạm đúng rau củ quả']] },
+    english: { t: 'Thế giới tiếng Anh', s: [['🌍', '6 hoạt động tiếng Anh siêu vui'], ['🔊', 'Chạm loa để nghe phát âm chuẩn'], ['⭐', 'Hoàn thành để nhận điểm và sao']] },
     films: { t: 'Rạp phim nhỏ', s: [['▶', 'Bấm xem phim'], ['🤔', 'Chọn cách làm đúng']] },
     games: { t: 'Trò chơi', s: [['👆', 'Chọn mục trò bé thích'], ['⭐', 'Chơi tốt được 3 sao']] }
   };
@@ -505,12 +505,12 @@
   }
 
   /* =====================================================================
-     6. MENU GỌN 5 MỤC CHÍNH
+     6. MENU GỌN 5 MỤC CHÍNH (ĐỔI TRÒ CHƠI -> THẾ GIỚI TIẾNG ANH)
      ===================================================================== */
   var NAV = [
     ['#trang-chu', 'home', '🏠', 'Trang chủ'],
     ['#kham-pha', 'khampha', '🗺️', 'Khám phá'],
-    ['#tro-choi', 'choi', '🎮', 'Trò chơi'],
+    ['#tieng-anh', 'english', '🌍', 'Thế giới tiếng Anh'],
     ['#so-be-ngoan', 'sobe', '🌸', 'Sổ Bé Ngoan'],
     ['#phu-huynh', 'phuhuynh', '👪', 'Góc phụ huynh']
   ];
@@ -523,17 +523,18 @@
       var main = [
         ['#trang-chu', '🏠', 'Trang chủ'],
         ['#kham-pha', '🗺️', 'Khám phá'],
-        ['#tro-choi', '🎮', 'Trò chơi'],
+        ['#tieng-anh', '🌍', 'Thế giới tiếng Anh'],
         ['#so-be-ngoan', '🌸', 'Sổ Bé Ngoan'],
         ['#truong-hoc', '🏫', 'Trường học'],
         ['#phu-huynh', '👪', 'Góc phụ huynh']
       ];
       var more = [
-        ['#tieng-anh', '🍎 Tiếng Anh rau củ'],
-        ['#to-mau', '🎨 Xưởng tô màu'],
-        ['#phim', '🎬 Phim hoạt hình'],
-        ['#bai-hoc', '📖 Bài học'],
+        ['#vung/sac-mau', '🌈 Vương quốc sắc màu'],
+        ['#vung/phep-thuat', '🧪 Phòng thí nghiệm phép thuật'],
+        ['#vung/tai-che', '♻️ Thành phố tái chế'],
+        ['#vung/hanh-tinh', '🌍 Hành tinh xanh'],
         ['#trien-lam', '🖼️ Triển lãm của bé'],
+        ['#phim', '🎬 Phim hoạt hình'],
         ['#vuon-mau', '🖍️ 7 bạn bút màu'],
         ['#bo-suu-tap', '🎁 Bộ sưu tập'],
         ['#huong-dan', '📘 Hướng dẫn sử dụng'],
@@ -553,9 +554,9 @@
     var r = route(), head = r.split('/')[0];
     var grp =
       r === 'trang-chu' ? 'home' :
-      (['kham-pha', 'vung', 'truong-hoc', 'vuon-mau', 'bai-hoc', 'phim'].indexOf(head) >= 0 || /^mau-/.test(r)) ? 'khampha' :
-      ['choi', 'tro-choi', 'tieng-anh', 'to-mau', 'ghep-cap', 'phan-loai', 'do-vui', 'pha-mau', 'thu-thach', 'tai-che'].indexOf(head) >= 0 ? 'choi' :
-      ['so-be-ngoan', 'ho-chieu', 'phieu-be-ngoan', 'so-cua-be', 'bo-suu-tap', 'trien-lam', 'ho-so'].indexOf(head) >= 0 ? 'sobe' :
+      (['kham-pha', 'vung', 'truong-hoc', 'vuon-mau', 'bai-hoc', 'phim', 'choi', 'to-mau', 'ghep-cap', 'pha-mau', 'phan-loai', 'vuon-xanh', 'trien-lam', 'thu-thach', 'tai-che'].indexOf(head) >= 0 || /^mau-/.test(r)) ? 'khampha' :
+      ['tieng-anh', 'tro-choi', 'english-world'].indexOf(head) >= 0 ? 'english' :
+      ['so-be-ngoan', 'ho-chieu', 'phieu-be-ngoan', 'so-cua-be', 'bo-suu-tap', 'ho-so'].indexOf(head) >= 0 ? 'sobe' :
       ['phu-huynh', 'huong-dan', 've-ecocrayon', 'ma-qr', 'bao-mat', 'dieu-khoan', 'quan-tri', 'thu-am'].indexOf(head) >= 0 ? 'phuhuynh' : '';
     $$('.mainnav a, .tabbar a').forEach(function (a) {
       a.classList.toggle('on', a.getAttribute('data-nav') === grp);

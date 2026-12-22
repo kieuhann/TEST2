@@ -32,8 +32,8 @@
   EC.route('trien-lam', function (view) {
     var crayons = (P.data.myCrayons || []).slice().reverse();
     view.innerHTML = '<section class="section-tight expo"><div class="wrap stack" style="gap:20px">' +
-      '<div class="row" style="justify-content:space-between"><a class="back" href="#to-mau">‹ Xưởng tô màu</a><a class="btn btn-sm btn-ghost" href="#so-be-ngoan">🌸 Sổ Bé Ngoan</a></div>' +
-      EC.head({ title: '🖼️ Triển lãm của bé', sc: '--c-bap-cai' }) +
+      '<div class="row" style="justify-content:space-between;align-items:center"><a class="back" href="#vung/sac-mau">‹ Vương quốc sắc màu</a><div class="row"><a class="btn btn-sm" href="#to-mau">🎨 Xưởng tô màu</a><a class="btn btn-sm btn-ghost" href="#so-be-ngoan">🌸 Sổ Bé Ngoan</a></div></div>' +
+      EC.head({ title: '🖼️ Triển lãm của bé', lead: 'Không gian trưng bày những bức tranh và cây bút sáp sáng tạo bé đã hoàn thành.', sc: '--c-bap-cai' }) +
       '<div class="sheet stack" style="gap:14px"><div class="row" style="justify-content:space-between;align-items:center"><h2 class="h3">🎨 Tranh bé đã tô</h2><a class="btn btn-sm" href="#to-mau">+ Tô thêm tranh</a></div><div class="frames" id="ex-art"></div></div>' +
       '<div class="sheet stack" style="gap:14px"><div class="row" style="justify-content:space-between;align-items:center"><h2 class="h3">🖍️ Cây sáp bé sáng tạo</h2><a class="btn btn-sm c-la-dua" href="#choi/cong-thuc-mau-sap">+ Tạo cây sáp</a></div><div class="frames">' + (crayons.length ? crayons.map(function (d) {
         return '<figure class="frame">' + EC.crayonDesign(d, 'ex-crayon') + '<figcaption>' + esc(d.name) + '</figcaption></figure>';

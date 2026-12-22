@@ -132,7 +132,7 @@
   function renderExterior(view) {
     var dm = doneMap(), count = Object.keys(dm).length;
     view.innerHTML =
-      '<section class="section-tight"><div class="wrap sc-wrap">' +
+      '<section class="section-tight"><div class="wrap school-wrap">' +
         '<div class="sc-topbar">' +
           '<div class="sc-crumbs"><a class="btn btn-sm btn-ghost" href="#kham-pha">‹ Khám phá</a><span class="sc-title-pill">🏫 Trường Học ECOCRAYON</span></div>' +
           '<div class="row"><span class="chip">⭐ Đã học ' + count + '/4 lớp</span><a class="btn btn-sm c-la-dua" href="#kham-pha">🗺️ 4 Vùng khám phá</a></div>' +
@@ -177,7 +177,7 @@
   function renderHallway(view) {
     var dm = doneMap(), count = Object.keys(dm).length;
     view.innerHTML =
-      '<section class="section-tight"><div class="wrap sc-wrap">' +
+      '<section class="section-tight"><div class="wrap school-wrap">' +
         '<div class="sc-topbar">' +
           '<div class="sc-crumbs"><a class="btn btn-sm btn-ghost" href="#truong-hoc">‹ Sân trường</a><span class="sc-title-pill">🏫 Hành lang 4 lớp học</span></div>' +
           '<div class="row"><span class="chip">⭐ ' + count + '/4 lớp</span><a class="btn btn-sm c-la-dua" href="#kham-pha">🗺️ 4 Vùng khám phá</a></div>' +
@@ -209,7 +209,7 @@
     var curAct = cl.acts[0].id;
 
     view.innerHTML =
-      '<section class="section-tight"><div class="wrap sc-wrap">' +
+      '<section class="section-tight"><div class="wrap school-wrap">' +
         '<div class="sc-topbar">' +
           '<div class="sc-crumbs">' +
             '<a class="btn btn-sm btn-ghost" href="#truong-hoc/hanh-lang">‹ 4 Lớp học</a>' +
@@ -249,9 +249,9 @@
 
         /* Cầu nối rõ ràng sang Vùng khám phá tương ứng (không tạo huy hiệu ở trường) */
         '<div class="sc-zone-bridge">' +
-          '<div><b>🎯 Học xong kiến thức rồi? Khám phá vùng đất để nhận huy hiệu!</b><br><span class="small muted">Hoàn thành hoạt động chính ở <b>' + esc(cl.zoneName) + '</b> để nhận huy hiệu <b>' + esc(cl.badgeName) + '</b> vào Sổ Bé Ngoan.</span></div>' +
+          '<div class="sc-bridge-copy"><b>🎯 Học xong kiến thức rồi? Khám phá vùng đất để nhận huy hiệu!</b><p>Hoàn thành hoạt động chính ở <strong>' + esc(cl.zoneName) + '</strong> để nhận huy hiệu <strong>' + esc(cl.badgeName) + '</strong> vào Sổ Bé Ngoan.</p></div>' +
           '<div class="row">' +
-            (cid === 'thien-nhien' || cid === 'khoa-hoc' ? '<a class="btn btn-sm btn-ghost" href="#tieng-anh">🍎 Tiếng Anh rau củ</a>' : '') +
+            (cid === 'thien-nhien' || cid === 'khoa-hoc' ? '<a class="btn btn-sm btn-ghost" href="#tieng-anh">🌍 Thế giới tiếng Anh</a>' : '') +
             (cid === 'nghe-thuat' ? '<a class="btn btn-sm btn-ghost" href="#to-mau">🎨 Xưởng tô màu lớn</a>' : '') +
             '<a class="btn" href="#vung/' + cl.zoneId + '">Đến ' + esc(cl.zoneName) + ' ➜</a>' +
           '</div>' +

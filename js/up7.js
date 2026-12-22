@@ -86,77 +86,13 @@
   });
 
   /* =====================================================================
-     2. TRANG TRÒ CHƠI (#tro-choi) — GỌN GÀNG, CHIA MỤC DỄ CHỌN
+     2. CHUYỂN MỤC TRÒ CHƠI (#tro-choi) THÀNH ENGLISH WORLD – THẾ GIỚI TIẾNG ANH
+     (Các trò chơi của 4 vùng đã được tích hợp trực tiếp vào từng vùng khám phá)
      ===================================================================== */
   EC.route('tro-choi', function (view) {
-    var prog = P.data;
-    var zs = EC.zones();
-    var TABS = [
-      { id: 'all', label: '✨ Tất cả' },
-      { id: 'en', label: '🍎 Tiếng Anh' },
-      { id: 'sac-mau', label: '🌈 Sắc màu' },
-      { id: 'phep-thuat', label: '🧪 Phép thuật' },
-      { id: 'tai-che', label: '♻️ Tái chế' },
-      { id: 'hanh-tinh', label: '🌍 Hành tinh' },
-      { id: 'extra', label: '🎨 Sáng tạo' }
-    ];
-    var cur = store.get('game-tab', 'all');
-    if (!TABS.some(function (t) { return t.id === cur; })) cur = 'all';
-
-    function card(href, cls, art, title, extra) {
-      return '<a class="gamecard gcard7 ' + cls + '" href="' + href + '"><div class="gc-art">' + art + '</div><div class="gc-body"><h3>' + title + '</h3>' + (extra || '') + '</div></a>';
-    }
-
-    function renderGrid(tab) {
-      var html = '';
-      if (tab === 'all' || tab === 'en') {
-        var enBest = prog.games['tieng-anh-rau-cu'];
-        html += '<div class="gsec7"><h2 class="h3">🍎 Học Tiếng Anh Rau Củ Quả</h2><div class="gamecards">' +
-          card('#tieng-anh', 'c-ca-rot', A.ingredient('ca-rot', '', 'Carrot'), 'Tiếng Anh Rau Củ (3 chế độ)', EC.starsHTML(enBest ? enBest.stars : 0)) +
-          card('#tieng-anh/flashcard', 'c-la-dua', A.thing('broccoli', '', 'Broccoli'), 'Thẻ Từ Vựng Rau Củ', '<span class="chip">🔊 Nghe phát âm</span>') +
-        '</div></div>';
-      }
-      zs.forEach(function (z) {
-        if (tab !== 'all' && tab !== z.id) return;
-        var list = EC.gamesOf(z).concat(z.challenge ? [z.challenge] : []);
-        html += '<div class="gsec7"><div class="gsec7-head"><h2 class="h3 zone-title c-' + z.color + '"><span class="dot"></span>' + esc(z.name) + '</h2><a class="btn btn-sm btn-ghost" href="#vung/' + z.id + '">Vào vùng ›</a></div><div class="gamecards">' +
-          list.map(function (g) {
-            var r = prog.games[g.id];
-            return card('#choi/' + g.id, 'c-' + z.color, EC.pic(g.icon || (g === z.challenge ? z.badge.icon : 'b-quiz')), (g === z.challenge ? '⭐ ' : '') + esc(g.title), EC.starsHTML(r ? r.stars : 0));
-          }).join('') +
-        '</div></div>';
-      });
-      if (tab === 'all' || tab === 'extra') {
-        html += '<div class="gsec7"><h2 class="h3">🎨 Sáng tạo &amp; Trò chơi thêm</h2><div class="gamecards">' +
-          card('#to-mau', 'c-den', A.thing('b-crayon'), 'Xưởng tô màu', '<span class="chip">🎨 Vẽ tự do</span>') +
-          card('#trien-lam', 'c-bap-cai', A.thing('b-star'), 'Triển lãm của bé', '<span class="chip">🖼️ Tranh &amp; Bút</span>') +
-          card('#ghep-cap', 'c-nghe', A.thing('b-cards'), 'Ghép cặp màu', '') +
-          card('#phan-loai', 'c-la-dua', A.bin(EC.BINS[0]), 'Phân loại rác nhanh', '') +
-          card('#pha-mau', 'c-ca-rot', A.thing('b-bowl'), 'Bếp pha màu', '') +
-        '</div></div>';
-      }
-      return html;
-    }
-
-    view.innerHTML = '<section class="section-tight"><div class="wrap stack" style="gap:18px">' +
-      EC.head({ title: '🎮 Chọn Trò Chơi', sc: '--c-dau-biec', side: '<div class="row"><a class="btn btn-sm" href="#truong-hoc">🏫 Trường học</a><a class="btn btn-sm btn-ghost" href="#phim">🎬 Rạp phim</a></div>' }) +
-      '<div class="gtabs7" role="tablist" aria-label="Nhóm trò chơi">' + TABS.map(function (t) {
-        return '<button type="button" role="tab" class="gtab7" data-t="' + t.id + '" aria-selected="' + (t.id === cur) + '">' + t.label + '</button>';
-      }).join('') + '</div>' +
-      '<div id="games7-body" class="stack" style="gap:24px"></div>' +
-    '</div></section>';
-
-    var body = $('#games7-body', view);
-    function show(t) {
-      cur = t; store.set('game-tab', t);
-      $$('.gtab7', view).forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-t') === t)); });
-      body.innerHTML = renderGrid(t);
-    }
-    $$('.gtab7', view).forEach(function (b) {
-      b.addEventListener('click', function () { S.play('pop'); show(b.getAttribute('data-t')); });
-    });
-    show(cur);
-  }, 'Trò chơi');
+    if (EC.englishWorld) EC.englishWorld(view, '');
+    else location.replace('#tieng-anh');
+  }, 'ENGLISH WORLD – Thế giới tiếng Anh');
 
   /* =====================================================================
      3. ĐỒNG BỘ NHÃN SỔ BÉ NGOAN TRÊN THANH ĐIỀU HƯỚNG

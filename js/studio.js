@@ -441,9 +441,10 @@
   };
 
   EC.route('to-mau', function (view) {
-    view.innerHTML = '<section class="section"><div class="wrap">' +
-      EC.head({ title: '🎨 Xưởng Tô Màu', sc: '--c-nghe', side: '<div class="row"><a class="btn btn-sm" href="#trien-lam">🖼️ Triển lãm của bé</a><a class="btn btn-sm btn-ghost" href="#choi/cong-thuc-mau-sap">🖍️ Tạo cây sáp</a></div>' }) +
+    view.innerHTML = '<section class="section"><div class="wrap stack" style="gap:14px">' +
+      '<div class="row" style="justify-content:space-between;align-items:center"><a class="back" href="#vung/sac-mau">‹ Vương quốc sắc màu</a><div class="row"><a class="btn btn-sm" href="#trien-lam">🖼️ Triển lãm của bé</a><a class="btn btn-sm btn-ghost" href="#ghep-cap">🃏 Ghép cặp màu</a></div></div>' +
+      EC.head({ title: '🎨 Xưởng Tô Màu', sc: '--c-nghe' }) +
       '<div id="studio-host"></div></div></section>';
     EC.mountStudio($('#studio-host', view), {});
-  }, 'Tô màu');
+  }, 'Xưởng tô màu');
 })();

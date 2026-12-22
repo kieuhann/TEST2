@@ -371,9 +371,9 @@
   var NAVGROUP = function (r) {
     var head = r.split('/')[0];
     if (r === 'trang-chu') return 'home';
-    if (['kham-pha', 'vung', 'truong-hoc', 'vuon-mau', 'bai-hoc', 'phim'].indexOf(head) >= 0 || r.indexOf('mau-') === 0) return 'khampha';
-    if (['choi', 'tro-choi', 'tieng-anh', 'ghep-cap', 'phan-loai', 'do-vui', 'pha-mau', 'to-mau', 'thu-thach', 'tai-che'].indexOf(head) >= 0) return 'choi';
-    if (['so-be-ngoan', 'ho-chieu', 'phieu-be-ngoan', 'so-cua-be', 'bo-suu-tap', 'trien-lam', 'ho-so', 'dang-nhap', 'dang-ky'].indexOf(head) >= 0) return 'sobe';
+    if (['kham-pha', 'vung', 'truong-hoc', 'vuon-mau', 'bai-hoc', 'phim', 'choi', 'ghep-cap', 'phan-loai', 'do-vui', 'pha-mau', 'to-mau', 'vuon-xanh', 'trien-lam', 'thu-thach', 'tai-che'].indexOf(head) >= 0 || r.indexOf('mau-') === 0) return 'khampha';
+    if (['tieng-anh', 'tro-choi', 'english-world'].indexOf(head) >= 0) return 'english';
+    if (['so-be-ngoan', 'ho-chieu', 'phieu-be-ngoan', 'so-cua-be', 'bo-suu-tap', 'ho-so', 'dang-nhap', 'dang-ky'].indexOf(head) >= 0) return 'sobe';
     if (['phu-huynh', 'huong-dan', 've-ecocrayon', 'ma-qr', 'bao-mat', 'dieu-khoan', 'quan-tri', 'thu-am'].indexOf(head) >= 0) return 'phuhuynh';
     return '';
   };
