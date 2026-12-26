@@ -13,66 +13,15 @@
   function route() { var h = location.hash.slice(1); try { h = decodeURIComponent(h); } catch (e) { /* bỏ qua */ } return h || 'trang-chu'; }
   function seen(k, set) { var all = store.get('v6-seen', {}) || {}; if (set) { all[k] = 1; store.set('v6-seen', all); } return !!all[k]; }
   function visible(el) { if (!el) return false; var r = el.getBoundingClientRect(); return r.width > 4 && r.height > 4 && getComputedStyle(el).visibility !== 'hidden'; }
-  function say(t) { if (V && V.say) V.say(t); }
+  function say() { /* đã bỏ giọng đọc tiếng Việt */ }
   function play(n) { try { S.play(n); } catch (e) { /* bỏ qua */ } }
   function reduced() { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
 
   /* =====================================================================
-     5. GIỌNG ĐỌC
+     5. ĐÃ BỎ GIỌNG ĐỌC TIẾNG VIỆT (giữ yên tĩnh, chỉ dùng âm thanh tương tác)
      ===================================================================== */
-  var STYLES = {
-    co: { name: 'Cô giáo', ico: '👩‍🏫', pitch: 1.03, rate: 0.92 },
-    be: { name: 'Bạn nhỏ', ico: '🧒', pitch: 1.16, rate: 0.96 },
-    cham: { name: 'Chậm rãi', ico: '🐢', pitch: 1.02, rate: 0.80 }
-  };
-  function style() { return STYLES[store.get('voice-style', 'co')] || STYLES.co; }
-  /* chỉnh từng câu trước khi máy đọc: cao độ theo kiểu giọng, câu hỏi lên giọng, câu cảm vui hơn */
-  if (window.speechSynthesis && window.speechSynthesis.speak) {
-    var synth = window.speechSynthesis, rawSpeak = synth.speak.bind(synth);
-    synth.speak = function (u) {
-      try {
-        var st = style(), t = (u.text || '').trim(), slow = EC.voiceRate ? EC.voiceRate() / 0.92 : 1;
-        if (!/^en/i.test(u.lang || '')) {
-          u.rate = Math.max(0.65, Math.min(1.12, st.rate * slow * (t.length < 14 ? 0.95 : 1)));
-          u.pitch = Math.min(1.25, st.pitch + (/\?$/.test(t) ? 0.06 : /!$/.test(t) ? 0.04 : 0));
-        }
-        u.volume = 1;
-      } catch (e) { /* bỏ qua */ }
-      rawSpeak(u);
-    };
-    /* Chrome hay tự ngắt khi đọc lâu: nhắc máy đọc tiếp */
-    setInterval(function () { try { if (synth.speaking && !synth.paused) { synth.pause(); synth.resume(); } } catch (e) { /* bỏ qua */ } }, 10000);
-  }
-  /* làm sạch câu: bỏ biểu tượng, đọc rõ chữ viết tắt */
-  var EMOJI = /[←-⇿⌀-➿⬀-⯿️‍]|\uD83C[\uDC00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|\uD83E[\uDC00-\uDFFF]/g;
-  function tidy(t) {
-    return String(t).replace(EMOJI, ' ').replace(/\(người lớn\)/gi, ', người lớn làm.').replace(/\bXP\b/g, 'điểm').replace(/\s*[–—-]\s+/g, ', ')
-      .replace(/\.\s*Xong!/g, '. Xong rồi!').replace(/\s+/g, ' ').trim();
-  }
-  var prevSay = V.say;
-  V.say = function (text, btn) {
-    if (!text) return;
-    var keep = V.hasClip && EC.audioId && V.hasClip(EC.audioId(text));
-    return prevSay.call(V, keep ? text : tidy(text), btn);
-  };
-  /* bảng Âm thanh: thêm 3 kiểu giọng */
-  document.addEventListener('click', function (e) {
-    if (!e.target.closest('[data-sound]')) return;
-    setTimeout(function () {
-      var vp = $('.voicepick'); if (!vp || $('.v6-styles', vp.parentNode)) return;
-      var cur = store.get('voice-style', 'co');
-      vp.insertAdjacentHTML('beforebegin', '<div class="v6-styles" role="group" aria-label="Kiểu giọng">' + Object.keys(STYLES).map(function (k) {
-        return '<button type="button" class="v6-style" data-st="' + k + '" aria-pressed="' + (k === cur) + '"><span>' + STYLES[k].ico + '</span>' + STYLES[k].name + '</button>';
-      }).join('') + '</div>');
-      $$('.v6-style').forEach(function (b) {
-        b.addEventListener('click', function () {
-          store.set('voice-style', b.getAttribute('data-st'));
-          $$('.v6-style').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-          say('Chào bé! Mình cùng tô màu nhé!');
-        });
-      });
-    }, 40);
-  });
+  V.say = function () {};
+  V.autoSay = function () {};
 
   /* =====================================================================
      1. CÁCH LÀM BÚT SÁP BẰNG TRANH
@@ -202,18 +151,18 @@
      3. HƯỚNG DẪN TỪNG PHẦN
      ===================================================================== */
   var G = {
-    home: { t: 'Chào bé!', s: [['👆', 'Chạm hình to để vào chơi'], ['🔊', 'Chạm loa để nghe đọc'], ['❓', 'Cần giúp? Chạm dấu hỏi']] },
-    map: { t: 'Bản đồ', s: [['🗺️', 'Có 4 vùng đất'], ['👆', 'Chạm một vùng đất'], ['⭐', 'Chơi để nhận huy hiệu']] },
-    zone: { t: 'Vùng đất', s: [['📺', 'Xem phim, học bài'], ['🎮', 'Chơi trò chơi'], ['🏅', 'Đủ sao nhận huy hiệu']] },
-    lesson: { t: 'Bài học', s: [['👀', 'Xem hình'], ['🔊', 'Chạm loa nghe đọc'], ['👆', 'Làm nhiệm vụ nhỏ']] },
+    home: { t: 'Chào bé!', s: [['👆', 'Chạm hình to để vào khám phá'], ['🏫', 'Học ở Trường học rồi vào 4 vùng'], ['❓', 'Cần xem lại? Chạm dấu hỏi']] },
+    map: { t: 'Khám phá', s: [['🏫', 'Vào Trường học để tìm hiểu trước'], ['🗺️', 'Khám phá 4 vùng đất sắc màu'], ['🏅', 'Hoàn thành để nhận 4 huy hiệu']] },
+    zone: { t: 'Vùng đất', s: [['📖', 'Xem phim và bài học trước'], ['🎮', 'Chơi hoạt động thực hành'], ['🏅', 'Làm hoạt động chính nhận huy hiệu']] },
+    lesson: { t: 'Bài học', s: [['👀', 'Xem hình minh họa'], ['👆', 'Làm nhiệm vụ nhỏ cuối bài']] },
     color: { t: 'Bạn bút màu', s: [['🖼️', 'Xem tranh từng bước'], ['▶', 'Bấm Xem từng bước'], ['🧩', 'Bé tự xếp tranh']] },
-    colors: { t: '7 bạn bút màu', s: [['👆', 'Chạm một bạn bút'], ['🖼️', 'Xem bút làm từ gì']] },
-    studio: { t: 'Tô màu', s: [['🖼️', 'Chọn tranh'], ['🎨', 'Chọn màu'], ['👆', 'Chạm vào tranh để tô'], ['✨', 'Bí? Bấm Gợi ý']] },
-    passport: { t: 'Sổ Bé Ngoan', s: [['🌸', '4 huy hiệu của 4 vùng đất'], ['⭐', 'Sao thưởng & tiến trình của bé']] },
-    school: { t: 'Trường học 3D', s: [['🚪', 'Chạm cửa để vào trường'], ['🏫', 'Chọn 1 trong 4 lớp học'], ['✨', 'Học xong đến vùng khám phá']] },
-    english: { t: 'Thế giới tiếng Anh', s: [['🌍', '6 hoạt động tiếng Anh siêu vui'], ['🔊', 'Chạm loa để nghe phát âm chuẩn'], ['⭐', 'Hoàn thành để nhận điểm và sao']] },
+    colors: { t: '7 bạn bút màu', s: [['👆', 'Chạm một bạn bút'], ['🖼️', 'Xem bút làm từ rau củ nào']] },
+    studio: { t: 'Tô màu', s: [['🖼️', 'Chọn tranh hoặc Giấy trắng'], ['✏️', 'Vẽ bằng bút chì / bút sáp'], ['🪣', 'Dùng Tô vùng để tô từng khu vực']] },
+    passport: { t: 'Sổ Bé Ngoan', s: [['🌸', '4 huy hiệu của 4 vùng đất'], ['⭐', 'Sao thưởng & góc trưng bày của bé']] },
+    school: { t: 'Trường học', s: [['🏫', 'Chọn 1 trong 4 lớp học'], ['✨', 'Học xong đến vùng khám phá']] },
+    english: { t: 'Thế giới tiếng Anh', s: [['🌍', '6 hoạt động tiếng Anh siêu vui'], ['🔊', 'Chạm loa để nghe từ tiếng Anh'], ['⭐', 'Hoàn thành để nhận điểm và sao']] },
     films: { t: 'Rạp phim nhỏ', s: [['▶', 'Bấm xem phim'], ['🤔', 'Chọn cách làm đúng']] },
-    games: { t: 'Trò chơi', s: [['👆', 'Chọn mục trò bé thích'], ['⭐', 'Chơi tốt được 3 sao']] }
+    games: { t: 'Thế giới tiếng Anh', s: [['👆', 'Chọn 1 trong 6 hoạt động'], ['⭐', 'Chơi tốt được 3 sao']] }
   };
   var GT = {
     hunt: [['👀', 'Xem màu cần tìm'], ['👆', 'Chạm đồ vật cùng màu']],
@@ -275,33 +224,32 @@
     box.innerHTML = '<div class="g6-card"><div class="g6-char">' + guideChar() + '</div>' +
       '<h2 class="g6-title">' + esc(d.t) + '</h2>' +
       '<ol class="g6-steps">' + d.s.map(function (s, i) { return '<li style="--i:' + i + '"><span class="g6-ico">' + s[0] + '</span><b>' + esc(s[1]) + '</b></li>'; }).join('') + '</ol>' +
-      '<div class="g6-btns"><button type="button" class="g6-hear" aria-label="Nghe lại">🔊</button><button type="button" class="btn g6-go">Bé hiểu rồi! 👍</button></div></div>';
+      '<div class="g6-btns"><button type="button" class="btn g6-go">Bé hiểu rồi! 👍</button></div></div>';
     document.body.appendChild(box);
     requestAnimationFrame(function () { box.classList.add('in'); });
-    var text = d.t + '. ' + d.s.map(function (s) { return s[1]; }).join('. ') + '.';
-    function hear() { say(text); }
-    $('.g6-hear', box).addEventListener('click', hear);
     $('.g6-go', box).addEventListener('click', function () { play('pop'); closeGuide(); });
     box.addEventListener('click', function (e) { if (e.target === box) closeGuide(); });
-    setTimeout(hear, auto ? 500 : 120);
     try { $('.g6-go', box).focus({ preventScroll: true }); } catch (e) { /* bỏ qua */ }
     seen('g:' + key, true);
+    store.set('v6-guide-shown', true);
   }
-  function closeGuide() { var b = $('.g6'); if (b) { b.remove(); if (V.stop) V.stop(); } }
+  function closeGuide() { var b = $('.g6'); if (b) { b.remove(); } }
   EC.openGuide = function () { openGuide(guideKey(route())); };
   function helpBtn() {
     if ($('#g6-help')) return;
     document.body.insertAdjacentHTML('beforeend', '<button type="button" id="g6-help" class="g6-help" aria-label="Hướng dẫn"><span>?</span></button>');
     $('#g6-help').addEventListener('click', function () { play('pop'); var k = guideKey(route()); if (k) openGuide(k); else openGuide('home'); });
   }
+  /* Chỉ tự hiện hướng dẫn ĐÚNG 1 LẦN DUY NHẤT khi bé mới bắt đầu khám phá; các lần sau không tự hiện nữa */
   function autoGuide() {
     var k = guideKey(route());
     $('#g6-help') && $('#g6-help').classList.toggle('has', !!k);
-    if (!k || seen('g:' + k)) return;
+    if (store.get('v6-guide-shown', false)) return;
+    if (k !== 'map') return;
     setTimeout(function () {
-      if (guideKey(route()) !== k || document.body.classList.contains('has-welcome') || !$('#modal').hidden || $('.g6')) return;
+      if (store.get('v6-guide-shown', false) || document.body.classList.contains('has-welcome') || !$('#modal').hidden || $('.g6')) return;
       openGuide(k, true);
-    }, 900);
+    }, 650);
   }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeGuide(); });
 
@@ -388,13 +336,7 @@
     if (idle.key && idle.n < MAXN) schedule(idle.n ? AGAIN : FIRST);
   }
   ['pointerdown', 'keydown', 'wheel'].forEach(function (ev) { document.addEventListener(ev, poke, { capture: true, passive: true }); });
-  function idleReset() {
-    hideIdle(); clearTimeout(idle.t);
-    var r = route(), head = r.split('/')[0];
-    var ok = ['choi', 'bai-hoc', 'to-mau', 'kham-pha', 'vung', 'tro-choi', 'vuon-mau', 'trang-chu'].indexOf(head) >= 0 || /^mau-/.test(r);
-    idle.key = ok ? r : ''; idle.n = 0;
-    if (ok) schedule(FIRST + 1500);
-  }
+  function idleReset() { hideIdle(); clearTimeout(idle.t); idle.key = ''; idle.n = 0; }
 
   /* =====================================================================
      4. XƯỞNG TÔ MÀU

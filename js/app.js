@@ -122,82 +122,16 @@
   };
   var V = EC.voice = {
     ok: false, v: null, auto: false, tok: 0, clips: null, audio: null, seen: {},
-    /* Danh sách file có thật: audio/manifest.js khai báo EC.AUDIO_FILES = ['c1a2b3c4', ...] */
-    hasClip: function (id) { return !!(window.EC_AUDIO_FILES && window.EC_AUDIO_FILES.indexOf(id) >= 0); },
-    init: function () {
-      var self = this;
-      if (!('speechSynthesis' in window)) { this.ui(); return; }
-      var rank = function (x) {
-        var n = (x.name || '') + ' ' + (x.voiceURI || '');
-        var r = 0;
-        if (/natural|neural|online/i.test(n)) r += 4;   /* giọng thần kinh: tự nhiên hơn hẳn */
-        if (/HoaiMy|NamMinh/i.test(n)) r += 3;
-        if (/google/i.test(n)) r += 1;
-        if (!x.localService) r += 1;
-        return r;
-      };
-      var pick = function () {
-        var vs = (window.speechSynthesis.getVoices() || []).filter(function (x) { return /^vi([-_]|$)/i.test(x.lang); });
-        vs.sort(function (a, b) { return rank(b) - rank(a); });
-        self.v = vs[0] || null; self.ok = !!self.v || self.clipsOnly; self.ui();
-      };
-      pick(); window.speechSynthesis.onvoiceschanged = pick; setTimeout(pick, 900);
-    },
-    ui: function () {
-      var any = this.ok || !!(window.EC_AUDIO_FILES && window.EC_AUDIO_FILES.length);
-      document.body.classList.toggle('no-voice', !any);
-    },
-    sayClip: function (id, btn, tok) {
-      var self = this;
-      try {
-        if (this.audio) { this.audio.pause(); this.audio = null; }
-        var a = new Audio('audio/' + id + '.mp3'); this.audio = a;
-        var done = function () { if (btn) btn.classList.remove('speaking'); if (tok === self.tok) M.duck(false); };
-        a.onended = done; a.onerror = done;
-        $$('.say.speaking').forEach(function (b) { b.classList.remove('speaking'); });
-        if (btn) btn.classList.add('speaking');
-        M.duck(true);
-        var pr = a.play(); if (pr && pr.catch) pr.catch(done);
-      } catch (e) { M.duck(false); }
-    },
-    say: function (text, btn) {
-      if (!text) return;
-      var id = EC.audioId(text), tok = ++this.tok, self = this;
-      try { var seen = JSON.parse(localStorage.getItem('ec_voice_seen') || '{}'); if (!seen[id]) { seen[id] = text; localStorage.setItem('ec_voice_seen', JSON.stringify(seen)); } } catch (e) { /* bỏ qua */ }
-      try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) { /* bỏ qua */ }
-      if (this.hasClip(id)) { this.sayClip(id, btn, tok); return; }
-      if (!this.ok || !this.v) return;
-      try {
-        if (this.audio) { this.audio.pause(); this.audio = null; }
-        /* đọc từng câu một, nghỉ giữa câu cho đỡ "máy móc" */
-        var parts = String(text).replace(/\s+/g, ' ').match(/[^.!?…]+[.!?…]*/g) || [text], i = 0;
-        $$('.say.speaking').forEach(function (b) { b.classList.remove('speaking'); });
-        if (btn) btn.classList.add('speaking');
-        M.duck(true);
-        var next = function () {
-          if (tok !== self.tok) return;
-          if (i >= parts.length) { if (btn) btn.classList.remove('speaking'); M.duck(false); return; }
-          var chunk = parts[i++].trim(); if (!chunk) { next(); return; }
-          var u = new SpeechSynthesisUtterance(chunk);
-          u.voice = self.v; u.lang = self.v.lang;
-          u.rate = EC.voiceRate ? EC.voiceRate() : 0.9;
-          u.pitch = /[?]$/.test(chunk) ? 1.08 : 1.0;
-          u.onend = function () { setTimeout(next, 180); };
-          u.onerror = function () { if (btn) btn.classList.remove('speaking'); if (tok === self.tok) M.duck(false); };
-          window.speechSynthesis.speak(u);
-        };
-        next();
-      } catch (e) { M.duck(false); }
-    },
-    autoSay: function (text) { if (this.auto) this.say(text); },
-    /* Xuất danh sách câu đã gặp trên máy này (CSV: mã, câu) để thu âm. Gọi trong console: EC.voice.script() */
-    script: function () {
-      var seen = {}; try { seen = JSON.parse(localStorage.getItem('ec_voice_seen') || '{}'); } catch (e) { /* bỏ qua */ }
-      return 'ma,cau\n' + Object.keys(seen).map(function (k) { return k + ',"' + seen[k].replace(/"/g, '""') + '"'; }).join('\n');
-    },
-    stop: function () { this.tok++; M.duck(false); if (this.audio) { try { this.audio.pause(); } catch (e) { /* bỏ qua */ } this.audio = null; } try { window.speechSynthesis.cancel(); } catch (e) { /* bỏ qua */ } }
+    hasClip: function () { return false; },
+    init: function () { this.ok = false; this.ui(); },
+    ui: function () { document.body.classList.add('no-voice'); },
+    sayClip: function () {},
+    say: function () {},
+    autoSay: function () {},
+    script: function () { return 'ma,cau\n'; },
+    stop: function () { this.tok++; M.duck(false); if (this.audio) { try { this.audio.pause(); } catch (e) { /* bỏ qua */ } this.audio = null; } try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) { /* bỏ qua */ } }
   };
-  EC.sayBtn = function (text) { return '<button class="say" type="button" data-say="' + esc(text) + '" aria-label="Nghe đọc"></button>'; };
+  EC.sayBtn = function () { return ''; };
 
   /* ---------- Nhân vật nói (Bé Sáp hoặc nhân vật dẫn đường của vùng đất) ---------- */
   function charArt(ch, mood) { return A.character ? A.character(ch || 'besap', mood || 'happy') : A.mascot(mood || 'happy'); }
@@ -211,9 +145,8 @@
     var tmp = document.createElement('div'); tmp.innerHTML = charArt(row.getAttribute('data-char'), mood);
     old.replaceWith(tmp.firstChild);
     $('.bubble p', row).textContent = text;
-    $('.bubble .say', row).setAttribute('data-say', text);
+    var sb = $('.bubble .say', row); if (sb) sb.setAttribute('data-say', text);
     $('.mascot', row).classList.add('bounce');
-    V.autoSay(text);
   };
 
   /* ---------- Tiến trình của người chơi đang dùng (khách hoặc hồ sơ đã đăng nhập) ----------

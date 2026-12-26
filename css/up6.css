@@ -28,8 +28,8 @@ h1, h2, h3, .h1, .h2, .h3, .btn, button { font-family: var(--font-display); }
 .h1 { font-weight: 800; letter-spacing: -.01em; }
 .h2, .h3 { font-weight: 800; }
 
-/* bớt chữ nhỏ không cần cho bé */
-.eyebrow, .gameband-desc, .crumbs, .lp-head .chip-xp, .foot-note, .foot-col { display: none !important; }
+/* bớt chữ nhỏ không cần cho bé & ẩn nút đọc tiếng Việt */
+.eyebrow, .gameband-desc, .crumbs, .lp-head .chip-xp, .foot-note, .foot-col, .say { display: none !important; }
 
 /* ---------- Thanh trên ---------- */
 .topbar { background: rgba(255, 255, 255, .92); box-shadow: 0 4px 0 rgba(42, 30, 92, .08); }

@@ -3,49 +3,9 @@
   'use strict';
   var $ = EC.$, $$ = EC.$$, esc = EC.esc, V = EC.voice, M = EC.music, store = EC.store;
 
-  /* ---------- Giọng đọc ---------- */
-  function clean(t) {
-    return String(t).replace(/(\d+)\s*\/\s*(\d+)/g, '$1 trên $2').replace(/\s\+\s/g, ' cộng ').replace(/\s=\s/g, ' bằng ').replace(/ECO(?=\s|CRAYON|$)/g, 'Ê cô ')
-      .replace(/CRAYON/g, 'cray-on').replace(/[✓★☆›‹→↻▶❚👈👉🎉…]+/g, ' ').replace(/\s+/g, ' ').trim();
-  }
-  var clipOld = { has: V.hasClip, say: V.sayClip };
-  V.hasClip = function (id) { return !!window.EC_VOICE[id] || clipOld.has.call(V, id); };
-  V.sayClip = function (id, btn, tok) {
-    var data = window.EC_VOICE[id];
-    if (!data) return clipOld.say.call(V, id, btn, tok);
-    if (V.audio) V.audio.pause();
-    var a = new Audio(data); V.audio = a;
-    var done = function () { if (btn) btn.classList.remove('speaking'); if (tok === V.tok) M.duck(false); };
-    a.onended = done; a.onerror = done; if (btn) btn.classList.add('speaking'); M.duck(true);
-    var pr = a.play(); if (pr && pr.catch) pr.catch(done);
-  };
-  function voices() { try { return window.speechSynthesis.getVoices().filter(function (x) { return /^vi([-_]|$)/i.test(x.lang); }); } catch (e) { return []; } }
-  var oldSay = V.say;
-  V.say = function (text, btn) {
-    if (!text) return;
-    var want = store.get('voice-name', ''), v = want && voices().filter(function (x) { return x.name === want; })[0];
-    if (v) { V.v = v; V.ok = true; }
-    /* câu đã thu âm tra theo câu gốc; giọng máy thì đọc câu đã làm sạch */
-    return oldSay.call(V, V.hasClip(EC.audioId(text)) ? text : clean(text), btn);
-  };
-
-  /* chọn giọng ngay trong bảng Âm thanh */
-  document.addEventListener('click', function (e) {
-    if (!e.target.closest('[data-sound]')) return;
-    setTimeout(function () {
-      var box = $('.optbtn'); if (!box) return;
-      box = box.parentNode; if ($('.voicepick', box)) return;
-      var vs = voices(), cur = store.get('voice-name', '') || (V.v && V.v.name);
-      box.insertAdjacentHTML('beforeend', '<div class="voicepick">' + (vs.length ?
-        '<label>Giọng máy <select id="vp">' + vs.map(function (x) { return '<option' + (x.name === cur ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select></label><button type="button" class="btn btn-sm" id="vp-try">Nghe thử</button>' :
-        '<p class="small">Máy này chưa có giọng tiếng Việt.</p>') + '<a class="btn btn-sm btn-ghost" href="#thu-am">Người lớn thu giọng</a></div>');
-      var sel = $('#vp', box);
-      if (sel) {
-        sel.addEventListener('change', function () { store.set('voice-name', sel.value); });
-        $('#vp-try', box).addEventListener('click', function () { store.set('voice-name', sel.value); V.say('Chào bé! Mình cùng khám phá sắc màu nhé!'); });
-      }
-    }, 0);
-  });
+  /* ---------- Đã bỏ giọng đọc tiếng Việt theo yêu cầu ---------- */
+  V.say = function () {};
+  V.autoSay = function () {};
 
   /* ---------- Phòng thu giọng (cho người lớn) ---------- */
   var takes = {};

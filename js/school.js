@@ -232,11 +232,10 @@
           }).join('') +
         '</div>' +
 
-        /* Giáo viên hướng dẫn nói ngắn gọn + loa đọc */
+        /* Giáo viên hướng dẫn nói ngắn gọn */
         '<div class="sc-teacher-bar" id="sc-tbar">' +
           '<div class="sc-teacher-ava" aria-hidden="true">' + cl.teacherIco + '</div>' +
           '<div class="sc-teacher-say"><b>' + esc(cl.teacher) + '</b><p id="sc-tsay">' + esc(cl.intro) + '</p></div>' +
-          '<button type="button" class="say" id="sc-tspeak" aria-label="Nghe giáo viên nói"></button>' +
         '</div>' +
 
         /* Chọn 1 trong 2 hoạt động ngắn gọn, tương tác của lớp */
@@ -259,15 +258,10 @@
       '</div></section>';
 
     var tsay = $('#sc-tsay', view);
-    function teacherSay(txt, speak) {
+    function teacherSay(txt) {
       tsay.textContent = txt;
       EC.flash($('#sc-tbar', view), 'bump');
-      if (speak && V && V.say) V.say(txt);
     }
-    $('#sc-tspeak', view).addEventListener('click', function () {
-      S.play('pop');
-      if (V && V.say) V.say(tsay.textContent, this);
-    });
 
     /* Tương tác chạm nút khám phá đồ vật trong lớp */
     $$('.sc-obj-btn', view).forEach(function (btn) {

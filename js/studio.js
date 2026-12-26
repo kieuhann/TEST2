@@ -17,7 +17,7 @@
   };
   'use strict';
   var $ = EC.$, $$ = EC.$$, esc = EC.esc, A = EC.art, S = EC.sfx;
-  var W = 1200, H = 900, NS = 'http://www.w3.org/2000/svg';
+  var W = 1200, H = 900, FW = 600, FH = 450, NS = 'http://www.w3.org/2000/svg';
 
   function hexRgb(h) { h = h.replace('#', ''); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; }
   function tint(hex, k) { var c = hexRgb(hex); return '#' + c.map(function (v) { return ('0' + Math.round(v + (255 - v) * k).toString(16)).slice(-2); }).join(''); }
@@ -83,7 +83,7 @@
     x.putImageData(d, 0, 0); pencilTile[k] = c; return c;
   }
   function drawStroke(ctx, s) {
-    if (!s.pts.length) return;
+    if (!s || !s.pts || !s.pts.length) return;
     ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = s.size;
     if (s.erase) { ctx.globalCompositeOperation = 'destination-out'; ctx.strokeStyle = '#000'; }
     else if (s.tool === 'pencil') { ctx.lineWidth = Math.max(2.5, s.size * 0.24); ctx.strokeStyle = ctx.createPattern(graphiteTile(s.light), 'repeat'); ctx.globalAlpha = 0.9; }
@@ -92,6 +92,102 @@
     for (var i = 1; i < s.pts.length; i++) ctx.lineTo(s.pts[i][0], s.pts[i][1]);
     if (s.pts.length === 1) ctx.lineTo(s.pts[0][0] + 0.5, s.pts[0][1] + 0.5);
     ctx.stroke(); ctx.restore();
+  }
+  /* Nét chắn đặc dùng để khoanh vùng khi bé tô màu trên Giấy trắng (tránh màu tràn qua nét chì mảnh) */
+  function drawWallStroke(ctx, s) {
+    if (!s || !s.pts || !s.pts.length) return;
+    var sx = FW / W, sy = FH / H;
+    var visW = s.tool === 'pencil' ? Math.max(2.5, s.size * 0.24) : s.size;
+    ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (s.erase) {
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.strokeStyle = '#000';
+      ctx.lineWidth = Math.max(3, s.size * sx);
+    } else {
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.strokeStyle = '#000';
+      ctx.globalAlpha = 1;
+      ctx.lineWidth = Math.max(3.2, visW * sx);
+    }
+    ctx.beginPath(); ctx.moveTo(s.pts[0][0] * sx, s.pts[0][1] * sy);
+    for (var i = 1; i < s.pts.length; i++) ctx.lineTo(s.pts[i][0] * sx, s.pts[i][1] * sy);
+    if (s.pts.length === 1) ctx.lineTo(s.pts[0][0] * sx + 0.5, s.pts[0][1] * sy + 0.5);
+    ctx.stroke(); ctx.restore();
+  }
+  /* Tô vùng theo đường vẽ tay (scanline flood-fill) cho trang Giấy trắng */
+  function applyBucketFill(fctx, wctx, tmpCanvas, b) {
+    if (!b || !b.hex) return 0;
+    var sx = Math.max(0, Math.min(FW - 1, Math.round(b.x * FW / W)));
+    var sy = Math.max(0, Math.min(FH - 1, Math.round(b.y * FH / H)));
+    var wdata = wctx.getImageData(0, 0, FW, FH).data;
+    if (wdata[(sy * FW + sx) * 4 + 3] >= 96) return 0;
+
+    var visited = new Uint8Array(FW * FH);
+    var stack = [sx, sy];
+    var count = 0;
+
+    while (stack.length) {
+      var y = stack.pop();
+      var x = stack.pop();
+      var row = y * FW;
+      if (visited[row + x] || wdata[(row + x) * 4 + 3] >= 96) continue;
+
+      var lx = x;
+      while (lx > 0 && !visited[row + lx - 1] && wdata[(row + lx - 1) * 4 + 3] < 96) lx--;
+      var rx = x;
+      while (rx < FW - 1 && !visited[row + rx + 1] && wdata[(row + rx + 1) * 4 + 3] < 96) rx++;
+
+      var spanAbove = false, spanBelow = false;
+      for (var px = lx; px <= rx; px++) {
+        visited[row + px] = 1;
+        count++;
+        if (y > 0) {
+          var aboveOpen = !visited[row - FW + px] && wdata[(row - FW + px) * 4 + 3] < 96;
+          if (aboveOpen && !spanAbove) { stack.push(px, y - 1); spanAbove = true; }
+          else if (!aboveOpen) spanAbove = false;
+        }
+        if (y < FH - 1) {
+          var belowOpen = !visited[row + FW + px] && wdata[(row + FW + px) * 4 + 3] < 96;
+          if (belowOpen && !spanBelow) { stack.push(px, y + 1); spanBelow = true; }
+          else if (!belowOpen) spanBelow = false;
+        }
+      }
+    }
+    if (!count) return 0;
+
+    /* Nới viền 1px lấn nhẹ dưới nét vẽ để mép màu khít đẹp, không bị khe trắng */
+    var out = new Uint8Array(visited);
+    for (var yy = 0; yy < FH; yy++) {
+      var r0 = yy * FW;
+      for (var xx = 0; xx < FW; xx++) {
+        var idx = r0 + xx;
+        if (!visited[idx]) continue;
+        if (xx > 0) out[idx - 1] = 1;
+        if (xx < FW - 1) out[idx + 1] = 1;
+        if (yy > 0) out[idx - FW] = 1;
+        if (yy < FH - 1) out[idx + FW] = 1;
+      }
+    }
+
+    var tctx = tmpCanvas.getContext('2d');
+    var img = tctx.createImageData(FW, FH);
+    var d = img.data, rgb = hexRgb(b.hex);
+    for (var i = 0; i < out.length; i++) {
+      if (!out[i]) continue;
+      var p = i * 4;
+      var g = ((i * 2654435761) >>> 24) & 31;
+      var k = g < 4 ? 0.16 : g < 10 ? 0.05 : 0;
+      d[p] = Math.round(rgb[0] + (255 - rgb[0]) * k);
+      d[p + 1] = Math.round(rgb[1] + (255 - rgb[1]) * k);
+      d[p + 2] = Math.round(rgb[2] + (255 - rgb[2]) * k);
+      d[p + 3] = 255;
+    }
+    tctx.putImageData(img, 0, 0);
+    fctx.save();
+    fctx.imageSmoothingEnabled = true;
+    fctx.drawImage(tmpCanvas, 0, 0, W, H);
+    fctx.restore();
+    return count;
   }
 
   var ICON = {
@@ -151,6 +247,18 @@
 
     var svg = $('.st-svg', host), lines = $('.st-lines', host), ink = $('.st-ink', host), live = $('.st-live', host), stage = $('.st-stage', host);
     var ictx = ink.getContext('2d'), lctx = live.getContext('2d');
+    var fillLayer = document.createElement('canvas'); fillLayer.width = W; fillLayer.height = H;
+    var fillCtx = fillLayer.getContext('2d');
+    var lineLayer = document.createElement('canvas'); lineLayer.width = W; lineLayer.height = H;
+    var lineCtx = lineLayer.getContext('2d');
+    var wallLayer = document.createElement('canvas'); wallLayer.width = FW; wallLayer.height = FH;
+    var wallCtx = wallLayer.getContext('2d', { willReadFrequently: true });
+    var tmpFill = document.createElement('canvas'); tmpFill.width = FW; tmpFill.height = FH;
+    function compositeInk() {
+      ictx.clearRect(0, 0, W, H);
+      ictx.drawImage(fillLayer, 0, 0);
+      ictx.drawImage(lineLayer, 0, 0);
+    }
     function act(name) { return $('[data-act="' + name + '"]', host); }
     function curPage() { return EC.PAGES.filter(function (p) { return p.id === pageId; })[0]; }
     function key(id) { return pfx + id; }
@@ -160,7 +268,7 @@
     }
     function persistNow() {
       if (finished || !state) return;
-      var total = 0; state.strokes.forEach(function (s) { total += s.pts.length; });
+      var total = 0; state.strokes.forEach(function (s) { total += s.pts ? s.pts.length : 1; });
       if (total > 60000) return; /* tranh quá nhiều nét: không lưu tạm để tránh đầy bộ nhớ */
       EC.store.set(key(pageId), state);
     }
@@ -214,16 +322,35 @@
     function buildPage() {
       svg.innerHTML = '<defs></defs>' + A.pageInner(pageId);
       regions().forEach(function (el, i) { el.setAttribute('data-i', i); });
+      if (pageId === 'trang') state.fills = {};
       Object.keys(state.fills).forEach(function (i) { var el = svg.querySelector('[data-i="' + i + '"]'); if (el) paintRegion(el, state.fills[i]); });
       state.trash.forEach(function (t) { var g = svg.querySelector('[data-trash="' + t + '"]'); if (g) g.style.display = 'none'; });
       applyPaper(); redraw(); if (!game) story(); changed();
     }
-    function redraw() { ictx.clearRect(0, 0, W, H); state.strokes.forEach(function (s) { drawStroke(ictx, s); }); }
+    function redraw() {
+      fillCtx.clearRect(0, 0, W, H);
+      lineCtx.clearRect(0, 0, W, H);
+      wallCtx.clearRect(0, 0, FW, FH);
+      state.strokes.forEach(function (s) {
+        if (s.tool === 'bucket') {
+          applyBucketFill(fillCtx, wallCtx, tmpFill, s);
+        } else if (s.erase) {
+          drawStroke(fillCtx, s);
+          drawStroke(lineCtx, s);
+          drawWallStroke(wallCtx, s);
+        } else {
+          drawStroke(lineCtx, s);
+          drawWallStroke(wallCtx, s);
+        }
+      });
+      compositeInk();
+    }
 
     function setMode(m) {
       mode = m;
       $$('.tool', host).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === m)); });
-      ink.style.pointerEvents = m === 'fill' ? 'none' : 'auto';
+      /* Trên Giấy trắng, luôn nhận chạm trên canvas vẽ để Tô vùng tô đúng từng khu vực đã vẽ */
+      ink.style.pointerEvents = (m === 'fill' && pageId !== 'trang') ? 'none' : 'auto';
       stage.classList.toggle('mode-pencil', m === 'pencil');
       stage.classList.toggle('mode-draw', m !== 'fill');
       stage.style.touchAction = m === 'fill' ? 'manipulation' : 'none';
@@ -261,11 +388,22 @@
       if (e.target.classList && e.target.classList.contains('f')) fillAt(e.target, hex);
     });
 
-    /* Vẽ tay và tẩy */
+    /* Vẽ tay, tô vùng trên Giấy trắng và tẩy */
     var cur = null;
     function pt(e) { var r = ink.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / r.width * W), Math.round((e.clientY - r.top) / r.height * H)]; }
     ink.addEventListener('pointerdown', function (e) {
-      if (mode === 'fill' || (e.button && e.button > 0)) return;
+      if (e.button && e.button > 0) return;
+      if (mode === 'fill') {
+        if (pageId !== 'trang') return;
+        e.preventDefault();
+        var p = pt(e);
+        var b = { tool: 'bucket', x: p[0], y: p[1], hex: hex };
+        if (applyBucketFill(fillCtx, wallCtx, tmpFill, b) > 0) {
+          state.strokes.push(b); undo.push({ t: 'stroke' });
+          compositeInk(); S.play('pop'); persist(); changed();
+        }
+        return;
+      }
       e.preventDefault(); try { ink.setPointerCapture(e.pointerId); } catch (er) { /* bỏ qua */ }
       cur = { hex: hex, light: paperOf(state.paper).hex === '#2B2722', tool: mode === 'pencil' ? 'pencil' : 'crayon', size: mode === 'erase' ? size * 1.6 : size, erase: mode === 'erase', pts: [pt(e)], sx: e.clientX, sy: e.clientY, moved: false };
       if (!cur.erase) drawStroke(lctx, cur);
@@ -282,7 +420,7 @@
     function endStroke(e) {
       if (!cur) return;
       var s = cur; cur = null; lctx.clearRect(0, 0, W, H);
-      if (s.erase && !s.moved) {
+      if (s.erase && !s.moved && pageId !== 'trang') {
         /* chạm một cái bằng tẩy: xóa màu của vùng bên dưới */
         ink.style.pointerEvents = 'none';
         var el = document.elementFromPoint(e.clientX, e.clientY);
@@ -292,7 +430,16 @@
       }
       var stroke = { hex: s.hex, light: s.light, tool: s.tool, size: s.size, erase: s.erase, pts: s.pts };
       state.strokes.push(stroke); undo.push({ t: 'stroke' });
-      if (!s.erase) drawStroke(ictx, stroke);
+      if (s.erase) {
+        drawStroke(fillCtx, stroke);
+        drawStroke(lineCtx, stroke);
+        drawWallStroke(wallCtx, stroke);
+        compositeInk();
+      } else {
+        drawStroke(lineCtx, stroke);
+        drawWallStroke(wallCtx, stroke);
+        drawStroke(ictx, stroke);
+      }
       persist(); changed();
     }
     ink.addEventListener('pointerup', endStroke);

@@ -237,24 +237,14 @@
         '<div class="row"><button class="btn btn-big" type="button" data-close>Cùng khám phá!</button></div>' +
       '</div>');
     S.play('boing'); S.babble(d.say, z.char);
-    if (V && V.say) setTimeout(function () { V.say(d.say); }, 400);
   }
   function zoneEnhance(view, zid) {
     var z = EC.zoneById(zid); if (!z || z.hidden) return;
     var g = $('.zband-guide', view);
     if (g) {
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-sm zi-again'; b.textContent = 'Nghe ' + z.charName + ' giới thiệu';
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-sm zi-again'; b.textContent = 'Giới thiệu vùng đất';
       b.addEventListener('click', function () { zoneIntro(z); });
       g.appendChild(b);
-    }
-    var key = 'ec_zi_' + z.id;
-    if (!store(key)) {
-      store(key, '1');
-      var tries = 0;
-      (function wait() {   /* chờ hiệu ứng mở khóa vùng đất (nếu có) xong rồi mới giới thiệu */
-        if ($('.unlock-fx') && tries++ < 20) { setTimeout(wait, 250); return; }
-        if (location.hash.indexOf('#vung/' + z.id) === 0) zoneIntro(z);
-      })();
     }
   }
 

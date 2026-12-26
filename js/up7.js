@@ -1,13 +1,13 @@
 /* ECOCRAYON – bản nâng cấp 7:
-   1. Giọng đọc tiếng Việt & tiếng Anh tự nhiên hơn (ưu tiên giọng Neural/Natural/Online, nghỉ câu tự nhiên)
-   2. Sắp xếp lại trang Trò chơi (#tro-choi) theo thẻ chủ đề cực gọn, dễ chọn, không rối mắt
-   3. Đồng bộ Phiếu bé ngoan & điều hướng thân thiện cho trẻ nhỏ. */
+   1. Giọng đọc tiếng Anh tự nhiên cho khu ENGLISH WORLD (đã tắt giọng đọc tiếng Việt)
+   2. Chuyển mục Trò chơi (#tro-choi) thành ENGLISH WORLD – Thế giới tiếng Anh
+   3. Đồng bộ nhãn Sổ Bé Ngoan trên thanh điều hướng. */
 (function () {
   'use strict';
   var $ = EC.$, $$ = EC.$$, esc = EC.esc, A = EC.art, S = EC.sfx, V = EC.voice, M = EC.music, P = EC.progress, store = EC.store;
 
   /* =====================================================================
-     1. GIỌNG ĐỌC TỰ NHIÊN (TIẾNG VIỆT + TIẾNG ANH CHO TRÒ RAU CỦ)
+     1. GIỌNG ĐỌC TIẾNG ANH CHUẨN CHO THẾ GIỚI TIẾNG ANH (KHÔNG ĐỌC TIẾNG VIỆT)
      ===================================================================== */
   function rankEn(v) {
     var n = (v.name || '') + ' ' + (v.voiceURI || ''), r = 0;
@@ -17,22 +17,10 @@
     if (!v.localService) r += 1;
     return r;
   }
-  function rankVi(v) {
-    var n = (v.name || '') + ' ' + (v.voiceURI || ''), r = 0;
-    if (/natural|neural|online/i.test(n)) r += 8;
-    if (/HoaiMy/i.test(n)) r += 6;
-    if (/NamMinh|Linh/i.test(n)) r += 4;
-    if (/google/i.test(n)) r += 3;
-    if (!v.localService) r += 1;
-    return r;
-  }
   function pickBestVoices() {
     if (!('speechSynthesis' in window)) return;
     var all = window.speechSynthesis.getVoices() || [];
-    var vis = all.filter(function (x) { return /^vi([-_]|$)/i.test(x.lang); }).sort(function (a, b) { return rankVi(b) - rankVi(a); });
     var ens = all.filter(function (x) { return /^en([-_]|$)/i.test(x.lang); }).sort(function (a, b) { return rankEn(b) - rankEn(a); });
-    var saved = store.get('voice-name', '');
-    if (!saved && vis[0]) { V.v = vis[0]; V.ok = true; }
     V.vEn = ens[0] || null;
   }
   if ('speechSynthesis' in window) {
@@ -42,11 +30,10 @@
     setTimeout(pickBestVoices, 1800);
   }
 
-  /* Đọc tiếng Anh chuẩn, chậm rõ, vui tươi cho bé học từ vựng rau củ quả */
+  /* Đọc tiếng Anh chuẩn, chậm rõ, vui tươi cho bé học từ vựng ở ENGLISH WORLD */
   V.sayEn = function (text, btn) {
     if (!text) return;
-    var opt = store.get('audio-opt', { voice: true });
-    if (opt && opt.voice === false) return;
+    if (S && S.on === false) return;
     if (!('speechSynthesis' in window)) return;
     pickBestVoices();
     try {
@@ -55,7 +42,7 @@
       var tok = ++V.tok;
       var u = new SpeechSynthesisUtterance(String(text).trim());
       if (V.vEn) { u.voice = V.vEn; u.lang = V.vEn.lang; } else { u.lang = 'en-US'; }
-      u.rate = (opt && opt.slow) ? 0.72 : 0.85;
+      u.rate = 0.85;
       u.pitch = 1.08;
       u.volume = 1;
       $$('.say.speaking').forEach(function (b) { b.classList.remove('speaking'); });
@@ -70,20 +57,6 @@
       window.speechSynthesis.speak(u);
     } catch (e) { M.duck(false); }
   };
-
-  /* Nghe thử giọng tiếng Anh ngay trong bảng Âm thanh */
-  document.addEventListener('click', function (e) {
-    if (!e.target.closest('[data-sound]')) return;
-    setTimeout(function () {
-      var vp = $('.voicepick');
-      if (!vp || $('#vp-try-en', vp)) return;
-      var b = document.createElement('button');
-      b.type = 'button'; b.id = 'vp-try-en'; b.className = 'btn btn-sm btn-ghost';
-      b.textContent = '🍎 Nghe thử tiếng Anh';
-      b.addEventListener('click', function () { V.sayEn('Hello! Orange carrot, red tomato!'); });
-      vp.appendChild(b);
-    }, 90);
-  });
 
   /* =====================================================================
      2. CHUYỂN MỤC TRÒ CHƠI (#tro-choi) THÀNH ENGLISH WORLD – THẾ GIỚI TIẾNG ANH

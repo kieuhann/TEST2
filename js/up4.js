@@ -84,21 +84,26 @@
     });
   };
 
-  /* ---------- Âm thanh và giọng đọc ---------- */
-  var OPT = store.get('audio-opt', { music: true, voice: true, slow: false });
+  /* ---------- Âm thanh (nhạc nền & hiệu ứng; đã bỏ giọng đọc tiếng Việt) ---------- */
+  var OPT = store.get('audio-opt', { music: true, voice: false, slow: false });
   var oldStart = M.start;
   M.start = function () { if (OPT.music) oldStart.apply(this, arguments); };
-  var oldSay = V.say;
-  V.say = function () { if (OPT.voice) return oldSay.apply(this, arguments); };
-  EC.voiceRate = function () { return OPT.slow ? 0.7 : 0.92; };
+  V.say = function () {};
+  V.autoSay = function () {};
   function soundPanel() {
-    function row(k, label) { return '<button class="btn btn-ghost optbtn" type="button" data-o="' + k + '" aria-pressed="' + !!OPT[k] + '"><span>' + label + '</span><i></i></button>'; }
-    EC.modal('<h2 id="modal-title">Âm thanh</h2><div class="stack" style="gap:12px">' + row('music', 'Nhạc nền') + row('voice', 'Giọng đọc') + row('slow', 'Đọc chậm') + '</div><p class="small muted">Nút loa trên cùng tắt hoặc bật tất cả.</p>');
+    function row(k, label, val) { return '<button class="btn btn-ghost optbtn" type="button" data-o="' + k + '" aria-pressed="' + !!val + '"><span>' + label + '</span><i></i></button>'; }
+    EC.modal('<h2 id="modal-title">Âm thanh</h2><div class="stack" style="gap:12px">' + row('music', 'Nhạc nền', OPT.music) + row('sfx', 'Hiệu ứng âm thanh', S.on) + '</div><p class="small muted">Nút loa trên cùng tắt hoặc bật nhanh toàn bộ âm thanh.</p>');
     $$('.optbtn').forEach(function (b) {
       b.addEventListener('click', function () {
-        var k = b.getAttribute('data-o'); OPT[k] = !OPT[k]; store.set('audio-opt', OPT); b.setAttribute('aria-pressed', String(OPT[k]));
-        if (k === 'music') { M.playing = false; if (OPT.music && S.on) M.start(); else M.stop(); }
-        if (k === 'voice' && !OPT.voice) { try { window.speechSynthesis.cancel(); } catch (e) { /* bỏ qua */ } if (V.audio) V.audio.pause(); M.duck(false); }
+        var k = b.getAttribute('data-o');
+        if (k === 'music') {
+          OPT.music = !OPT.music; store.set('audio-opt', OPT); b.setAttribute('aria-pressed', String(OPT.music));
+          M.playing = false; if (OPT.music && S.on) M.start(); else M.stop();
+        } else if (k === 'sfx') {
+          S.on = !S.on; store.set('sound', S.on); b.setAttribute('aria-pressed', String(S.on));
+          var sb = $('#btn-sound'); if (sb) sb.setAttribute('aria-pressed', String(S.on));
+          if (S.on && OPT.music) M.start(); else if (!S.on) M.stop();
+        }
       });
     });
   }
